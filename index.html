@@ -371,6 +371,23 @@ body.largo main,body.largo .top-in{max-width:1120px}
   .ctabs a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
 }
 @media (min-width:800px) and (max-width:899px){.duo .kp{order:-1}}
+/* Nome lungo sul Mac, corto nella barra del telefono (es. Risultati Home / Home). */
+.lb-c{display:none}
+@media (max-width:799px){.lb-c{display:inline}.lb-l{display:none}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* Prossime scadenze, sotto i Risultati */
+.scad{list-style:none;margin:0;padding:0}
+.scad li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.scad li:last-child{border-bottom:0}
+.scad .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15.5px;line-height:1.4}
+.tutti{display:block;margin-top:10px;font-size:14px;text-decoration:none}
+/* Campagne: elenco, poi la campagna mese per mese e il mese giorno per giorno */
+#camp-and{scroll-margin-top:84px}
+.giorno-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.giorno-h b{font-size:15px}
+.ferme{margin-top:6px}
+.ferme summary{cursor:pointer;font-size:14px;color:var(--ink-2);padding:10px 8px}
+.ferme summary span{color:var(--ink-3);margin-left:4px}
 
 /* To-do: voci staccate, testo corto, si aprono toccandole */
 .tl{list-style:none;margin:0;padding:0}
@@ -403,6 +420,8 @@ body.largo main,body.largo .top-in{max-width:1120px}
 .kp-t{overflow-wrap:anywhere;min-width:0}
 .kp-tit{display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%;font:inherit;font-weight:600;color:var(--ink);text-align:left;background:none;border:0;padding:0;line-height:1.4}
 button.kp-tit{cursor:pointer}
+.kp-tit>span:first-child{flex:1;min-width:0}
+.kp-dt{flex:none;font-size:13px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .kp-fr{flex:none;color:var(--ink-3);transform:translateY(3px);transition:transform .15s}
 .kps li.open .kp-fr{transform:translateY(3px) rotate(180deg)}
 .kp-desc{display:none;margin-top:6px;font-size:15px;color:var(--ink-2);line-height:1.45}
@@ -618,38 +637,67 @@ function scala(max){
   const top = Math.ceil(max/st)*st, ticks=[]; for(let t=0;t<=top+1e-9;t+=st) ticks.push(+t.toFixed(6));
   return {max:top*1.08, ticks};
 }
+/* Barre: mesi (un'etichetta per barra) o giorni (oltre 20 barre: etichetta ogni 7 giorni).
+   opts.bar / opts.mark: nome dell'attributo data- del tocco, per avere due grafici nella stessa scheda.
+   opts.futuri: indice del primo giorno ancora senza dati (non si disegna). */
 function barChart(el, vals, labels, opts){
-  const W = Math.max(280, el.clientWidth), H = 210;
+  const W = Math.max(280, el.clientWidth), H = opts.h||210;
   const padL = 38, padR = 6, padT = 34, padB = 26;
   const iw = W-padL-padR, ih = H-padT-padB;
-  const {max, ticks} = opts;
-  const n = vals.length, slot = iw/n, bw = Math.min(30, slot*0.58);
+  const {max, ticks} = opts, kb = opts.bar||"bar", km = opts.mark||"mark";
+  const n = vals.length, slot = iw/n, fitto = n>20, bw = Math.min(30, slot*(fitto?0.7:0.58));
   const y = v=>padT+ih-(v/max)*ih;
   const ink3 = css("--ink-3"), line = css("--line"), acc = css("--accent"), mark = css("--mark"), ink = css("--ink");
   let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(opts.aria)}">`;
   ticks.forEach(t=>{ s+=`<line x1="${padL}" x2="${W-padR}" y1="${y(t)}" y2="${y(t)}" stroke="${line}" stroke-width="1"/>`;
     s+=`<text x="${padL-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="${ink3}">${eur(t, t%1?1:0)}</text>`; });
   vals.forEach((v,i)=>{
-    const cx = padL+slot*i+slot/2, sel = i===opts.sel, parz = i===n-1 && opts.parziale;
-    if(v!=null){
-      const top = y(v), h = padT+ih-top, r = Math.min(4,h);
+    const cx = padL+slot*i+slot/2, sel = i===opts.sel, parz = i===n-1 && opts.parziale, fut = opts.futuri!=null && i>=opts.futuri;
+    if(fut){}
+    else if(v!=null){
+      const top = y(v), h = padT+ih-top, r = Math.min(fitto?2:4,h);
       s+=`<path d="M${cx-bw/2},${padT+ih} V${top+r} Q${cx-bw/2},${top} ${cx-bw/2+r},${top} H${cx+bw/2-r} Q${cx+bw/2},${top} ${cx+bw/2},${top+r} V${padT+ih} Z" fill="${acc}" opacity="${parz?(sel?0.6:0.38):(sel?1:0.78)}"/>`;
-    } else {
+    } else if(!fitto){
       s+=`<text x="${cx}" y="${padT+ih-6}" text-anchor="middle" font-size="10" fill="${ink3}">n.d.</text>`;
     }
-    s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11.5" fill="${sel?ink:ink3}" font-weight="${sel?600:400}">${labels[i]}</text>`;
-    s+=`<rect x="${padL+slot*i}" y="${padT}" width="${slot}" height="${ih+padB}" fill="transparent" data-bar="${i}" style="cursor:pointer"/>`;
+    if(!fitto || sel || (i%7===0 && n-1-i>=3) || i===n-1)
+      s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11.5" fill="${sel?ink:ink3}" font-weight="${sel?600:400}">${labels[i]}</text>`;
+    s+=`<rect x="${padL+slot*i}" y="${padT}" width="${slot}" height="${ih+padB}" fill="transparent" data-${kb}="${i}" style="cursor:pointer"/>`;
     const mk = opts.marks[i];
     if(mk){
-      const on = opts.openMark===i;
-      s+=`<g data-mark="${i}" style="cursor:pointer"><line x1="${cx}" x2="${cx}" y1="22" y2="${padT+ih}" stroke="${mark}" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>
-        <circle cx="${cx}" cy="12" r="${on?11:10}" fill="${mark}" stroke="${css('--surface')}" stroke-width="2"/>
-        <text x="${cx}" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${mk}</text>
+      const on = opts.openMark===i, r = fitto?8:(on?11:10);
+      s+=`<g data-${km}="${i}" style="cursor:pointer"><line x1="${cx}" x2="${cx}" y1="22" y2="${padT+ih}" stroke="${mark}" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>
+        <circle cx="${cx}" cy="12" r="${r}" fill="${mark}" stroke="${css('--surface')}" stroke-width="2"/>
+        <text x="${cx}" y="${fitto?15.5:16}" text-anchor="middle" font-size="${fitto?10:11}" font-weight="700" fill="#fff">${mk}</text>
         <rect x="${cx-18}" y="-6" width="36" height="36" fill="transparent"/></g>`;
     }
   });
   s+=`</svg>`;
   el.innerHTML = s;
+}
+/* Linea giorno per giorno: per il costo per risultato dall'inizio del mese. Stesse opzioni di barChart. */
+function lineChart(el, vals, labels, opts){
+  const W = Math.max(280, el.clientWidth), H = opts.h||200;
+  const padL = 40, padR = 10, padT = 34, padB = 26, iw = W-padL-padR, ih = H-padT-padB;
+  const {max, ticks} = opts, kb = opts.bar||"bar", km = opts.mark||"mark";
+  const n = vals.length, step = iw/(n-1||1), x = i=>padL+i*step, y = v=>padT+ih-(v/max)*ih;
+  const ink3 = css("--ink-3"), line = css("--line"), acc = css("--accent"), mark = css("--mark"), surf = css("--surface"), ink = css("--ink");
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(opts.aria)}">`;
+  ticks.forEach(t=>{ s+=`<line x1="${padL}" x2="${W-padR}" y1="${y(t)}" y2="${y(t)}" stroke="${line}" stroke-width="1"/><text x="${padL-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="${ink3}">${eur(t, t%1?1:0)}</text>`; });
+  let p = "", on = false;
+  vals.forEach((v,i)=>{ if(v==null){ on=false; return; } p += `${on?"L":"M"}${x(i)},${y(v)} `; on = true; });
+  s+=`<path d="${p}" fill="none" stroke="${acc}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  if(opts.sel!=null && vals[opts.sel]!=null) s+=`<circle cx="${x(opts.sel)}" cy="${y(vals[opts.sel])}" r="4.5" fill="${acc}" stroke="${surf}" stroke-width="2"/>`;
+  vals.forEach((v,i)=>{
+    const sel = i===opts.sel;
+    if(sel || (i%7===0 && n-1-i>=3) || i===n-1) s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11.5" fill="${sel?ink:ink3}" font-weight="${sel?600:400}">${labels[i]}</text>`;
+    s+=`<rect x="${x(i)-step/2}" y="${padT}" width="${step}" height="${ih+padB}" fill="transparent" data-${kb}="${i}" style="cursor:pointer"/>`;
+    const mk = opts.marks[i];
+    if(mk) s+=`<g data-${km}="${i}" style="cursor:pointer"><line x1="${x(i)}" x2="${x(i)}" y1="22" y2="${padT+ih}" stroke="${mark}" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>
+      <circle cx="${x(i)}" cy="12" r="8" fill="${mark}" stroke="${surf}" stroke-width="2"/><text x="${x(i)}" y="15.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${mk}</text>
+      <rect x="${x(i)-16}" y="-6" width="32" height="34" fill="transparent"/></g>`;
+  });
+  el.innerHTML = s+`</svg>`;
 }
 function spark(el, vals){
   const v = vals.filter(x=>x!=null); if(v.length<2){ el.innerHTML=""; return; }
@@ -737,7 +785,7 @@ async function initClienti(){
 
 /* Schede interne del cliente: #c/<cliente>/<scheda>. La prima è quella che si apre. */
 const CTABS = [
-  ["risultati","Risultati",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+  ["risultati",'<span class="lb-l">Risultati Home</span><span class="lb-c">Home</span>','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
   ["campagne","Campagne",'<path d="M3 11v3l12 5V6L3 11zM15 9h3a3 3 0 0 1 0 6h-3"/>'],
   ["variazioni","Variazioni",'<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>'],
   ["todo","To-do",'<path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h9M12 14h9M12 20h9M4 20h3"/>'],
@@ -758,6 +806,7 @@ function viewCliente(c, tab){
 function pannelloRisultati(c){
   const kpi = (c.scheda||{}).kpi||[], ris = c.risultati && kpi.length;
   return `<div class="duo">
+  <div class="col">
   <section class="box" id="ris">
     <h2>Risultati</h2>
     ${ris ? `<div class="kpis" id="kpis"></div>
@@ -768,19 +817,39 @@ function pannelloRisultati(c){
     <div class="legend-mark"><i>3</i> variazioni nel mese: tocca il segno</div>
     <div id="pop"></div>` : inArrivo("I numeri arriveranno da soli dalle piattaforme.")}
   </section>
+  ${scadenzeHTML(c)}
+  </div>
   <section class="box kp">
     <h2>Key Points</h2>
     <div id="kp-body"><div class="ph">Carico...</div></div>  </section>
   </div>`;
 }
+/* Le 5 voci da fare con la scadenza più vicina: le scadute in cima, quelle senza data in fondo. */
+function scadenzeHTML(c){
+  const passi = c.passi||[];
+  const prime = [...passi].sort((a,b)=>(a.s||"9999").localeCompare(b.s||"9999")).slice(0,5);
+  return `<section class="box">
+    <div class="sec-h" style="margin-bottom:8px"><h2 style="margin:0">Prossime scadenze</h2><span class="stato-dati">${prime.length<passi.length?`${prime.length} di ${passi.length}`:passi.length}</span></div>
+    ${prime.length ? `<ul class="scad">${prime.map(v=>`<li><span class="t">${esc(separa(v.t, c.nome).t)}</span>${quando(v.s)||`<span class="qd">senza data</span>`}</li>`).join("")}</ul>` : `<div class="ph">Niente da fare.</div>`}
+    <a class="tutti" href="#c/${c.id}/todo">Tutti i to-do e le attese &rsaquo;</a>
+  </section>`;
+}
 
-/* ---------- Key Points: appunti/<cliente>.json nell'archivio dati, cifrato. Li scrive solo Paolo, da qui.
+/* ---------- Key Points (appunti/<cliente>.json) e spunti di Rinnovo (rinnovo/<cliente>.json): nell'archivio
+   dati, cifrati. Li scrive solo Paolo, da qui, con lo stesso editor (PUNTI sotto dice cosa cambia fra i due).
    Per scrivere serve una chiave GitHub fine-grained limitata a cruscotto-lavoro-dati (Contents: lettura
    e scrittura), creata da Paolo. La incolla una volta: la pagina la deposita in scrittura.json, cifrata con
    la chiave dati, e ogni dispositivo aperto con la password la prende da lì. In anteprima locale i punti
    restano nel browser. */
 const GH_LS = "cruscotto-lavoro-gh", GH_REPO = "PaoloB91/cruscotto-lavoro-dati", GH_FILE = "scrittura.json";
 const KP_MAX = 5;
+/* Le due caselle scritte dalla pagina. max: Infinity = nessun tetto. data: mostra il giorno dell'ultima modifica. */
+const PUNTI = {
+  kp: {body:"#kp-body", rel:id=>`appunti/${id}.json`, max:KP_MAX, msg:"Key Points", data:false,
+       uno:"punto", nuovo:"+ Aggiungi un punto", vuoto:"Nessun punto.", agg:"Punto aggiunto", mod:"Punto modificato", via:"Punto tolto"},
+  rn: {body:"#rn-body", rel:id=>`rinnovo/${id}.json`, max:Infinity, msg:"Rinnovo", data:true,
+       uno:"spunto", nuovo:"+ Aggiungi uno spunto", vuoto:"Nessuno spunto.", agg:"Spunto aggiunto", mod:"Spunto modificato", via:"Spunto tolto"},
+};
 class ErroreGh extends Error {}
 let ghScaduta = false;
 function leggiGh(){ try{ return localStorage.getItem(GH_LS)||""; }catch(e){ return ""; } }
@@ -800,8 +869,7 @@ function ghApi(path, opt={}, tok=leggiGh()){
   return fetch(`https://api.github.com/repos/${GH_REPO}${path}`, {...opt, cache:"no-store",
     headers:{Authorization:`Bearer ${tok}`, Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28", ...(opt.headers||{})}});
 }
-async function leggiAppunti(id){
-  const rel = `appunti/${id}.json`;
+async function leggiPunti(rel){
   if(!CIFRATO){ try{ return {punti:JSON.parse(localStorage.getItem("cruscotto-anteprima-"+rel)||"[]")}; }catch(e){ return {punti:[]}; } }
   if(!leggiGh()) return (await leggi(rel)) || {punti:[]};
   /* Con la chiave si legge dall'API: sempre fresco, senza il minuto di ritardo delle Pages. */
@@ -817,16 +885,15 @@ async function leggiAppunti(id){
   const blob = await rr.json();
   return {...JSON.parse(await decifraByte(b64d(blob.content.replace(/\s/g,"")), false)), sha};
 }
-async function scriviAppunti(id, cambia){
-  const rel = `appunti/${id}.json`;
+async function scriviPunti(rel, cambia, msg){
   if(!CIFRATO){
-    const punti = cambia((await leggiAppunti(id)).punti);
+    const punti = cambia((await leggiPunti(rel)).punti);
     try{ localStorage.setItem("cruscotto-anteprima-"+rel, JSON.stringify(punti)); }catch(e){}
     return {punti};
   }
   for(let tentativo=0; tentativo<3; tentativo++){
-    const cur = await leggiAppunti(id), punti = cambia(cur.punti||[]);
-    const corpo = {message:`Key Points ${id}`, branch:"main", content:b64e(await cifraTesto(JSON.stringify({punti}, null, 1)+"\n"))};
+    const cur = await leggiPunti(rel), punti = cambia(cur.punti||[]);
+    const corpo = {message:`${msg} ${rel.split("/").pop().replace(/\.json$/,"")}`, branch:"main", content:b64e(await cifraTesto(JSON.stringify({punti}, null, 1)+"\n"))};
     if(cur.sha) corpo.sha = cur.sha;
     const r = await ghApi(`/contents/${rel}.cif`, {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corpo)});
     if(r.ok) return {punti};
@@ -872,30 +939,33 @@ const kpEditor = (t, k="")=>{ const {tit, desc} = kpParti(t); return `<div class
   <div class="kp-bar"><button type="button" class="kp-b" data-kp-bold aria-label="Grassetto"><b>B</b></button><span></span><button type="button" class="sbtn" data-kp-annulla>Annulla</button><button type="button" class="sbtn pri" data-kp-salva>Salva</button></div></div>`; };
 const MATITA = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"/></svg>`;
 const FRECCIA = `<svg class="kp-fr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
-function kpVoce(p, scrive){
+function kpVoce(p, scrive, cfg){
   const {tit, desc} = kpParti(p.t||"");
-  const testa = desc ? `<button class="kp-tit" data-kp-apri aria-expanded="false"><span>${esc(tit)}</span>${FRECCIA}</button>` : `<div class="kp-tit"><span>${esc(tit)}</span></div>`;
-  return `<li data-k="${esc(p.k)}"><div class="kp-t">${testa}${desc?`<div class="kp-desc">${kpTesto(desc)}</div>`:""}</div>${scrive?`<span class="kp-az"><button class="x" data-kp-mod aria-label="Modifica questo punto">${MATITA}</button><button class="x" data-kp-via="${esc(p.k)}" aria-label="Togli questo punto">&times;</button></span>`:"<span></span>"}</li>`;
+  const giorno = cfg.data && p.d ? `<span class="kp-dt">${dm(p.d)}</span>` : "";
+  const testa = desc ? `<button class="kp-tit" data-kp-apri aria-expanded="false"><span>${esc(tit)}</span>${giorno}${FRECCIA}</button>` : `<div class="kp-tit"><span>${esc(tit)}</span>${giorno}</div>`;
+  return `<li data-k="${esc(p.k)}"><div class="kp-t">${testa}${desc?`<div class="kp-desc">${kpTesto(desc)}</div>`:""}</div>${scrive?`<span class="kp-az"><button class="x" data-kp-mod aria-label="Modifica questo ${cfg.uno}">${MATITA}</button><button class="x" data-kp-via="${esc(p.k)}" aria-label="Togli questo ${cfg.uno}">&times;</button></span>`:"<span></span>"}</li>`;
 }
-function kpHTML(st){
+function kpHTML(st, cfg){
   const punti = st.punti||[], scrive = !CIFRATO || !!leggiGh();
   const attiva = `<button class="kp-link" data-kp-collega>${ghScaduta?"Chiave di GitHub scaduta: rinnovala":"Attiva la scrittura (una volta sola)"}</button>`;
-  if(st.nonLetti && !punti.length) return `<div class="ph">Punti non letti: GitHub non risponde. Ricarica fra un minuto.</div>` + (scrive ? "" : attiva);
+  if(st.nonLetti && !punti.length) return `<div class="ph">Non letti: GitHub non risponde. Ricarica fra un minuto.</div>` + (scrive ? "" : attiva);
   let h = punti.length
-    ? `<ul class="kps">${punti.map(p=>kpVoce(p, scrive)).join("")}</ul>`
-    : `<div class="ph">Nessun punto.</div>`;
+    ? `<ul class="kps">${punti.map(p=>kpVoce(p, scrive, cfg)).join("")}</ul>`
+    : `<div class="ph">${cfg.vuoto}</div>`;
   if(scrive){
-    h += punti.length<KP_MAX
-      ? `<button class="kp-nuovo" data-kp-nuovo>+ Aggiungi un punto</button>`
-      : `<div class="kp-nota">Al massimo ${KP_MAX} punti: togline uno per aggiungerne un altro.</div>`;
-    if(!CIFRATO) h += `<div class="kp-nota">Anteprima sul Mac: i punti restano in questo browser.</div>`;
+    h += punti.length<cfg.max
+      ? `<button class="kp-nuovo" data-kp-nuovo>${cfg.nuovo}</button>`
+      : `<div class="kp-nota">Al massimo ${cfg.max} punti: togline uno per aggiungerne un altro.</div>`;
+    if(!CIFRATO) h += `<div class="kp-nota">Anteprima sul Mac: restano in questo browser.</div>`;
   } else h += attiva;
   return h;
 }
-async function initKeyPoints(c){
-  const root = $("#app"), body = $("#kp-body");
+const initKeyPoints = c=>initPunti(c, PUNTI.kp);
+async function initPunti(c, cfg){
+  const root = $("#app"), body = $(cfg.body), rel = cfg.rel(c.id);
+  const leggiAppunti = ()=>leggiPunti(rel), scriviAppunti = cambia=>scriviPunti(rel, cambia, cfg.msg);
   let st = {punti:[]};
-  const mostra = ()=>{ if(body.isConnected) body.innerHTML = kpHTML(st); };
+  const mostra = ()=>{ if(body.isConnected) body.innerHTML = kpHTML(st, cfg); };
   const errore = err=>{
     if(err instanceof ErroreGh){ salvaGh(""); ghScaduta = true; mostra(); toast("La chiave di GitHub non vale più: rinnovala"); }
     else if(err instanceof ErroreChiave){ route(); }
@@ -904,7 +974,7 @@ async function initKeyPoints(c){
   /* Un errore momentaneo dell'archivio (es. 503 mentre GitHub ripubblica) non deve nascondere il riquadro:
      si ritenta una volta, poi si mostra comunque. La scrittura rilegge sempre dall'API, quindi non perde punti. */
   await prendiGh();
-  const prova = async ()=>{ try{ return await leggiAppunti(c.id); } catch(err){ if(err instanceof ErroreGh){ salvaGh(""); ghScaduta = true; return leggiAppunti(c.id); } throw err; } };
+  const prova = async ()=>{ try{ return await leggiAppunti(); } catch(err){ if(err instanceof ErroreGh){ salvaGh(""); ghScaduta = true; return leggiAppunti(); } throw err; } };
   try{ st = await prova(); }
   catch(err){ await new Promise(r=>setTimeout(r,2000)); st = await prova().catch(()=>({punti:[], nonLetti:true})); }
   mostra();
@@ -919,7 +989,7 @@ async function initKeyPoints(c){
       const r = await ghApi("", {}, v).catch(()=>null);
       if(!r || !r.ok){ bt.disabled = false; toast("Questa chiave non apre l'archivio cruscotto-lavoro-dati"); return; }
       try{ await depositaGh(v); }catch(err){ bt.disabled = false; toast(String(err.message||err)); return; }
-      salvaGh(v); ghScaduta = false; st = await leggiAppunti(c.id).catch(()=>st); mostra(); toast("Scrittura attiva, anche sugli altri dispositivi"); return;
+      salvaGh(v); ghScaduta = false; st = await leggiAppunti().catch(()=>st); mostra(); toast("Scrittura attiva, anche sugli altri dispositivi"); return;
     }
   });
   /* Editor: un punto alla volta, si apre al posto del punto (o in fondo per uno nuovo). */
@@ -937,15 +1007,17 @@ async function initKeyPoints(c){
     const t = desc ? `${tit}\n${desc}` : tit;
     bt.disabled = true;
     try{
-      st = await scriviAppunti(c.id, p=> k ? p.map(q=>q.k===k ? {...q, t, d:OGGI} : q)
-                                           : (p.length>=KP_MAX ? p : [...p, {k:Date.now().toString(36), t, d:OGGI}]));
-      mostra(); toast(k ? "Punto modificato" : "Punto aggiunto");
+      st = await scriviAppunti(p=> k ? p.map(q=>q.k===k ? {...q, t, d:OGGI} : q)
+                                           : (p.length>=cfg.max ? p : [...p, {k:Date.now().toString(36), t, d:OGGI}]));
+      mostra(); toast(k ? cfg.mod : cfg.agg);
     } catch(err){ bt.disabled = false; errore(err); }
   };
   root.addEventListener("mousedown", e=>{ if(e.target.closest("[data-kp-bold]")) e.preventDefault(); });
   root.addEventListener("keydown", e=>{
     const ed = e.target.closest?.(".kp-ed");
-    if(ed){
+    /* Solo l'editor di questo riquadro: #app resta, quindi qui arrivano anche i tasti di Key Points e Rinnovo
+       aperti in altre visite; senza il controllo un Cmd+Invio salverebbe nella casella sbagliata. */
+    if(ed && body.contains(ed)){
       if(e.key==="Enter" && (e.metaKey||e.ctrlKey)){ e.preventDefault(); salva(ed); }
       else if(e.key==="Escape"){ e.preventDefault(); mostra(); }
       else if(e.key==="Enter" && e.target.matches(".kp-tin")){ e.preventDefault(); ed.querySelector(".kp-area").focus(); }
@@ -965,53 +1037,77 @@ async function initKeyPoints(c){
     if(m && !e.target.closest("a")){ const k = m.closest("li").dataset.k; apriEditor(null, (st.punti.find(p=>p.k===k)||{}).t||"", k); return; }
     const x = e.target.closest("[data-kp-via]"); if(!x) return;
     x.disabled = true;
-    try{ st = await scriviAppunti(c.id, p=>p.filter(q=>q.k!==x.dataset.kpVia)); mostra(); toast("Punto tolto"); }
+    try{ st = await scriviAppunti(p=>p.filter(q=>q.k!==x.dataset.kpVia)); mostra(); toast(cfg.via); }
     catch(err){ x.disabled = false; errore(err); }
   });
 }
 
-/* Campagne: dalle righe per campagna di risultati/<cliente>.csv. Attiva = ha speso negli ultimi 7 giorni. */
-const PERIODI = [["30","Ultimi 30 giorni"],["mese","Questo mese"],["prima","Mese scorso"]];
+/* Campagne: dalle righe per campagna di risultati/<cliente>.csv. Attiva = ha speso negli ultimi 7 giorni.
+   In alto l'elenco con il costo per risultato degli ultimi 30 giorni; sotto la campagna scelta mese per mese,
+   e il mese scelto giorno per giorno. Il risultato è la metrica della campagna diversa da spesa, clic, impression. */
+const MET_BASE = ["spesa","clic","impression"];
+const piuGiorni = (iso,n)=>{ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+const giorniDelMese = m=>{ const n = new Date(+m.slice(0,4), +m.slice(5,7), 0).getDate(); return Array.from({length:n},(_,i)=>m+"-"+String(i+1).padStart(2,"0")); };
 function pannelloCampagne(c){
   if(!c.risultati) return `<section class="box"><h2>Campagne</h2>${inArrivo("I numeri delle campagne arriveranno da soli dalle piattaforme.")}</section>`;
-  return `<div class="chips" role="group" aria-label="Periodo">${PERIODI.map(([k,l],i)=>`<button class="chip" data-per="${k}" aria-pressed="${i===0}">${l}</button>`).join("")}</div>
-  <div id="camp-body" class="cpanel"></div>`;
+  return `<section class="box" id="camp-lista"></section><section class="box" id="camp-and" hidden></section>`;
 }
-const piuGiorni = (iso,n)=>{ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
-function campagneHTML(c, per){
+function datiCampagne(c){
   const righe = (D.risultati[c.id]||[]).filter(r=>r.c);
-  if(!righe.length) return `<section class="box">${inArrivo("Per questo cliente non ci sono ancora numeri per campagna.")}</section>`;
-  const fino = ultimoGiorno(righe);
-  let da, a = fino;
-  if(per==="mese") da = fino.slice(0,7)+"-01";
-  else if(per==="prima"){ const p = new Date(fino.slice(0,7)+"-01T12:00:00"); p.setMonth(p.getMonth()-1); da = p.toISOString().slice(0,7)+"-01"; a = piuGiorni(fino.slice(0,7)+"-01",-1); }
-  else da = piuGiorni(fino,-29);
-  const kpi = (c.scheda||{}).kpi||[];
-  const camp = {};
-  righe.forEach(r=>{ (camp[r.c] ||= []).push(r); });
-  const schede = Object.entries(camp).map(([nome, rr])=>{
-    const met = [...new Set(rr.map(r=>r.m))].find(m=>!["spesa","clic","impression"].includes(m));
-    const somma = m=>rr.filter(r=>r.m===m && r.g>=da && r.g<=a).reduce((s,r)=>s+r.v,0);
+  if(!righe.length) return null;
+  const fino = ultimoGiorno(righe), da = piuGiorni(fino,-29), kpi = (c.scheda||{}).kpi||[];
+  const per = {}; righe.forEach(r=>{ (per[r.c] ||= []).push(r); });
+  const lista = Object.entries(per).map(([nome, rr])=>{
+    const metr = [...new Set(rr.map(r=>r.m))], met = metr.find(m=>!MET_BASE.includes(m)) || null;
+    const k = kpi.find(x=>x.metrica===met);
+    const giorno = {}; rr.forEach(r=>{ const o = giorno[r.g] ||= {}; o[r.m] = (o[r.m]||0)+r.v; });
+    const somma = (m,a,b)=>rr.reduce((s,r)=>r.m===m && r.g>=a && r.g<=b ? s+r.v : s, 0);
     const ultimaSpesa = rr.filter(r=>r.m==="spesa" && r.v>0).reduce((x,r)=>r.g>x?r.g:x,"");
-    const attiva = ultimaSpesa && ultimaSpesa>=piuGiorni(fino,-6);
-    const k = kpi.find(x=>x.metrica===met), nomeRis = k ? k.nome : (met||"Risultati").replace(/^./,s=>s.toUpperCase());
-    const sp = somma("spesa"), ris = met ? somma(met) : 0;
-    return {nome, attiva, ultimaSpesa, sp, ris, nomeRis, cpr: ris>0 ? sp/ris : null};
-  }).sort((x,y)=>(y.attiva-x.attiva) || y.sp-x.sp);
-  const card = s=>`<article class="cc${s.attiva?"":" ferma"}">
-    <div class="cc-h"><b>${esc(s.nome)}</b><span class="pill ${s.attiva?"p-ok":"p-wait"}">${s.attiva?"attiva":"ferma"}</span></div>
-    <div class="kpis">
-      <div class="kpi"><div class="l">Spesa</div><div class="v num">${eur(s.sp)} €</div></div>
-      <div class="kpi"><div class="l">${esc(s.nomeRis)}</div><div class="v num">${eur(s.ris, s.ris%1?1:0)}</div></div>
-      <div class="kpi"><div class="l">Costo per risultato</div><div class="v num">${s.cpr==null?"nessuno":eur(s.cpr, s.cpr<10?2:0)+" €"}</div></div>
-    </div>
-    ${s.attiva?"":`<div class="cc-f">Ultima spesa il ${dm(s.ultimaSpesa)}</div>`}
-  </article>`;
-  const att = schede.filter(s=>s.attiva), fer = schede.filter(s=>!s.attiva);
-  return `<section class="box"><div class="sec-h" style="margin-bottom:12px"><h2 class="pf-h">${esc(c.piattaforma||"Campagne")}</h2><span class="stato-dati">dal ${dm(da)} al ${dm(a)}</span></div>
-    <div class="cards">${att.map(card).join("") || `<div class="ph">Nessuna campagna attiva.</div>`}</div>
-    ${fer.length?`<div class="lab" style="margin:16px 0 8px">Ferme</div><div class="cards">${fer.map(card).join("")}</div>`:""}
-  </section>`;
+    const sp = somma("spesa",da,fino), ris = met ? somma(met,da,fino) : 0;
+    return {nome, rr, giorno, met, clic:metr.includes("clic"), dal:(k&&k.dal)||"",
+      nomeRis: k ? k.nome : (met||"Risultati").replace(/^./,s=>s.toUpperCase()),
+      attiva: !!ultimaSpesa && ultimaSpesa>=piuGiorni(fino,-6), ultimaSpesa, sp, ris, cpr: ris>0 ? sp/ris : null};
+  }).sort((x,y)=>(y.attiva-x.attiva) || y.sp-x.sp || y.ultimaSpesa.localeCompare(x.ultimaSpesa));
+  return {fino, lista};
+}
+/* Numeri che si possono guardare per una campagna, nell'ordine dei chip. */
+function metricheCampagna(s){
+  return [s.met && ["cpr", s.met==="conversioni" ? "Costo per conversione" : "Costo per risultato"],
+    s.met && [s.met, s.nomeRis], ["spesa","Spesa"], s.clic && ["clic","Clic"]].filter(Boolean);
+}
+const fmtCamp = (met,v)=>v==null ? "n.d." : met==="cpr" ? eur(v, v<10?2:0)+" €" : met==="spesa" ? eur(v)+" €" : eur(v, v%1?1:0);
+/* Valore di un mese: null prima della data da cui il risultato è affidabile (dal del KPI). */
+function valoreMeseCamp(s, met, m){
+  const prima = s.dal && m<s.dal.slice(0,7);
+  if(met==="cpr"){ if(prima) return null; const tot = s.rr.reduce((a,r)=>{ if(r.g.startsWith(m)) a[r.m]=(a[r.m]||0)+r.v; return a; },{}); return tot[s.met]>0 ? (tot.spesa||0)/tot[s.met] : null; }
+  if(met===s.met && prima) return null;
+  return s.rr.reduce((a,r)=>r.m===met && r.g.startsWith(m) ? a+r.v : a, 0);
+}
+/* Valori giorno per giorno del mese; il costo per risultato è dall'inizio del mese fino a quel giorno,
+   perché un giorno senza risultati non ha un costo suo. */
+function valoriGiorni(s, met, m, fino){
+  const val = (g,k)=>(s.giorno[g]||{})[k]||0;
+  let sp = 0, ris = 0;
+  return giorniDelMese(m).map(g=>{
+    if(g>fino) return null;
+    const prima = s.dal && g<s.dal;
+    if(met==="cpr"){ if(prima) return null; sp += val(g,"spesa"); ris += val(g,s.met); return ris>0 ? sp/ris : null; }
+    if(met===s.met && prima) return null;
+    return val(g,met);
+  });
+}
+function rigaCampagna(s, i, sel){
+  return `<li><button class="cmp${s.attiva?"":" closed"}" data-cc="${i}" aria-pressed="${i===sel}">
+    <span><span class="n">${esc(s.nome)}</span><br><span class="o">${s.attiva ? esc(s.nomeRis) : s.ultimaSpesa ? `ferma, ultima spesa ${dm(s.ultimaSpesa)}` : "mai partita"}</span></span>
+    <span><span class="cpr num">${s.cpr==null ? "—" : eur(s.cpr, s.cpr<10?2:0)+" €"}</span><br><span class="x num">${s.sp ? `${eur(s.ris, s.ris%1?1:0)} su ${eur(s.sp)} €` : "nessuna spesa"}</span></span></button></li>`;
+}
+function elencoCampagne(c, T, sel){
+  const att = [], fer = [];
+  T.lista.forEach((s,i)=>(s.attiva?att:fer).push(rigaCampagna(s,i,sel)));
+  const selFerma = T.lista[sel] && !T.lista[sel].attiva;
+  return `<div class="sec-h" style="margin-bottom:6px"><h2 class="pf-h">${esc(c.piattaforma||"Campagne")}</h2><span class="stato-dati">ultimi 30 giorni, fino al ${dm(T.fino)}</span></div>
+    ${att.length ? `<ul class="camps">${att.join("")}</ul>` : `<div class="ph">Nessuna campagna attiva.</div>`}
+    ${fer.length ? `<details class="ferme"${selFerma||!att.length?" open":""}><summary>Ferme<span>${fer.length}</span></summary><ul class="camps">${fer.join("")}</ul></details>` : ""}`;
 }
 
 /* Variazioni: scegli la campagna, compaiono le sue righe, dalla più recente, divise per mese. */
@@ -1088,22 +1184,75 @@ function pannelloScheda(c){
 }
 
 function pannelloRinnovo(c){
-  const S = c.scheda||{};
-  return `<section class="box"><h2>Rinnovo contratto</h2>
-    ${(S.spunti||[]).length ? `<ul class="steps">${S.spunti.map(x=>`<li><span>${esc(typeof x==="string"?x:(x.t||""))}</span>${x.d?`<span class="due">${dm(x.d)}</span>`:""}</li>`).join("")}</ul>` : `<div class="ph">Nessuno spunto. Dettalo in sessione o da Telegram con il nome del cliente.</div>`}  </section>`;
+  return `<section class="box kp"><h2>Rinnovo contratto</h2>
+    <div id="rn-body"><div class="ph">Carico...</div></div>  </section>`;
 }
 
 function initCliente(c, tab){
   const root = $("#app");
   if(tab==="campagne"){
     if(!c.risultati) return null;
-    let per = "30";
-    const draw = ()=>{ $("#camp-body").innerHTML = campagneHTML(c, per); };
+    const T = datiCampagne(c);
+    if(!T){ $("#camp-lista").innerHTML = inArrivo("Per questo cliente non ci sono ancora numeri per campagna."); return null; }
+    const vars = (c.variazioni&&c.variazioni.stato==="ok") ? c.variazioni.righe : [];
+    const lab = l=>MESI[+l.slice(5,7)-1];
+    let ci = 0, s, mesi, met, sel, gSel, openMk;
+    const scegli = i=>{
+      ci = i; s = T.lista[i]; mesi = mesiDa(s.rr); met = s.met ? "cpr" : "spesa"; gSel = null; openMk = null;
+      /* una campagna ferma si apre sul mese dell'ultima spesa */
+      sel = s.attiva || !s.ultimaSpesa ? mesi.length-1 : mesi.indexOf(s.ultimaSpesa.slice(0,7));
+      $("#camp-lista").innerHTML = elencoCampagne(c, T, ci);
+      const box = $("#camp-and"); box.hidden = false;
+      box.innerHTML = `<h2>${esc(s.nome)}: mese per mese</h2>
+        <div class="chips" role="group" aria-label="Numero da mostrare">${metricheCampagna(s).map(([k,l])=>`<button class="chip" data-cmet="${k}" aria-pressed="${k===met}">${esc(l)}</button>`).join("")}</div>
+        <div class="readout" id="c-read"></div><div class="chart" id="c-chart"></div>
+        <div class="legend-mark"><i>2</i> variazioni su questa campagna: tocca il segno</div>
+        <div id="c-pop"></div><div id="c-giorni"></div>`;
+    };
+    const varsCamp = ()=>vars.filter(v=>campiDi(v).includes(s.nome));
+    const draw = ()=>{
+      const nome = metricheCampagna(s).find(x=>x[0]===met)[1], cum = met==="cpr";
+      const vals = mesi.map(m=>valoreMeseCamp(s, met, m));
+      const marks = {}; varsCamp().forEach(v=>{ const i = mesi.indexOf(v.d.slice(0,7)); if(i>=0) marks[i]=(marks[i]||0)+1; });
+      barChart($("#c-chart"), vals, mesi.map(lab), {...scala(Math.max(0,...vals.filter(v=>v!=null))), sel, marks, openMark:openMk,
+        parziale: mesi[mesi.length-1]===OGGI.slice(0,7), bar:"cbar", mark:"cmark", aria:`${nome} di ${s.nome}, mese per mese`});
+      const m = mesi[sel];
+      $("#c-read").innerHTML = `${nomeMese(m)}${m===T.fino.slice(0,7)?`, fino al ${dm(T.fino)}`:""}: <b class="num">${fmtCamp(met, vals[sel])}</b> ${esc(nome.toLowerCase())}`;
+      const gg = giorniDelMese(m), fut = gg.findIndex(g=>g>T.fino), dv = valoriGiorni(s, met, m, T.fino);
+      const gm = {}; varsCamp().forEach(v=>{ const i = gg.indexOf(v.d); if(i>=0) gm[i]=(gm[i]||0)+1; });
+      $("#c-giorni").innerHTML = `<div class="giorno-h"><b>${nomeMese(m)} giorno per giorno</b><span class="stato-dati">${cum?"dall'inizio del mese":esc(nome.toLowerCase())}</span></div>
+        <div class="readout" id="c-gread"></div><div class="chart" id="c-gchart"></div><div id="c-gpop"></div>`;
+      const o = {...scala(Math.max(0,...dv.filter(v=>v!=null))), sel:gSel, marks:gm, h:180, futuri: fut>=0?fut:null,
+        bar:"gbar", mark:"gmark", aria:`${nome} di ${s.nome}, ${nomeMese(m).toLowerCase()} giorno per giorno`};
+      (cum ? lineChart : barChart)($("#c-gchart"), dv, gg.map(g=>String(+g.slice(8))), o);
+      if(gSel==null){ $("#c-gread").innerHTML = cum ? `Se la linea scende, ${s.met==="conversioni"?"le conversioni":"i risultati"} del mese stanno costando meno. Tocca un giorno.` : "Tocca un giorno per il numero."; return; }
+      const g = gg[gSel], v = k=>(s.giorno[g]||{})[k]||0;
+      $("#c-gread").innerHTML = g>T.fino ? `${dm(g)}: ancora nessun dato` :
+        `${dm(g)}: <b class="num">${eur(v("spesa"),2)} €</b> spesi${s.clic?`, <b class="num">${eur(v("clic"))}</b> clic`:""}${s.met?`, <b class="num">${eur(v(s.met), v(s.met)%1?1:0)}</b> ${esc(s.nomeRis.toLowerCase())}`:""}${cum&&dv[gSel]!=null?`; dall'inizio del mese <b class="num">${fmtCamp("cpr",dv[gSel])}</b> a ${s.met==="conversioni"?"conversione":"risultato"}`:""}`;
+      const rows = varsCamp().filter(r=>r.d===g);
+      if(rows.length) $("#c-gpop").innerHTML = `<div class="pop"><h3>${dm(g)}: ${rows.length} ${rows.length===1?"variazione":"variazioni"}</h3>${rows.map(r=>rigaVar(r, s.nome)).join("")}</div>`;
+    };
+    const popMese = ()=>{
+      if(openMk==null){ $("#c-pop").innerHTML = ""; return; }
+      const rows = varsCamp().filter(v=>v.d.slice(0,7)===mesi[openMk]), shown = rows.slice(0,4);
+      $("#c-pop").innerHTML = `<div class="pop"><h3>${nomeMese(mesi[openMk])}: ${rows.length} ${rows.length===1?"variazione":"variazioni"}</h3>${shown.map(r=>rigaVar(r, s.nome)).join("")}${rows.length>4?`<a class="more" style="display:block;text-align:center;text-decoration:none;color:inherit" href="#c/${c.id}/variazioni">Le altre ${rows.length-4} in Variazioni</a>`:""}</div>`;
+    };
+    scegli(0); draw();
+    let larg = $("#c-chart").clientWidth;
+    if(window.ResizeObserver) new ResizeObserver(()=>{ const el=$("#c-chart"); if(el && el.clientWidth!==larg){ larg=el.clientWidth; draw(); } }).observe($("#camp-and"));
     root.addEventListener("click", e=>{
-      const b = e.target.closest("[data-per]"); if(!b) return;
-      per = b.dataset.per; root.querySelectorAll("[data-per]").forEach(x=>x.setAttribute("aria-pressed", x===b)); draw();
+      const cc = e.target.closest("[data-cc]");
+      if(cc){ scegli(+cc.dataset.cc); draw(); if(innerWidth<800) $("#camp-and").scrollIntoView({behavior:"smooth", block:"start"}); return; }
+      const mk = e.target.closest("[data-cmark]");
+      if(mk){ const i = +mk.dataset.cmark; openMk = openMk===i ? null : i; sel = i; gSel = null; draw(); popMese(); return; }
+      const b = e.target.closest("[data-cbar]");
+      if(b){ sel = +b.dataset.cbar; gSel = null; openMk = null; popMese(); draw(); return; }
+      const g = e.target.closest("[data-gmark]") || e.target.closest("[data-gbar]");
+      if(g){ gSel = +(g.dataset.gmark ?? g.dataset.gbar); draw(); return; }
+      const ch = e.target.closest("[data-cmet]");
+      if(ch){ met = ch.dataset.cmet; gSel = null; root.querySelectorAll("[data-cmet]").forEach(x=>x.setAttribute("aria-pressed", x===ch)); draw(); }
     });
-    draw(); return null;
+    return null;
   }
   if(tab==="variazioni"){
     root.addEventListener("click", e=>{
@@ -1121,6 +1270,7 @@ function initCliente(c, tab){
     root.addEventListener("keydown", e=>{ const v = e.target.closest?.("[data-apri]"); if(v && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); apri(v); } });
     return null;
   }
+  if(tab==="rinnovo"){ initPunti(c, PUNTI.rn); return null; }
   if(tab!=="risultati") return null;
   initKeyPoints(c);
   const kpi = (c.scheda||{}).kpi||[];
