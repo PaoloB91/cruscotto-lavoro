@@ -479,6 +479,41 @@ button.kp-tit{cursor:pointer}
 .ti.np .ti-t{color:var(--ink-3)}
 .tdm{font-size:13.5px;color:var(--ink-2);margin-top:3px}
 .tdm b{font-weight:600;color:var(--ink)}
+/* Guida (dal 2026-12-10): voce della barra evidenziata */
+nav.tabs a.evid{color:var(--accent);font-weight:650}
+.gd section{scroll-margin-top:120px}
+.gd p{margin:0 0 10px;line-height:1.55}
+.gd p:last-child{margin-bottom:0}
+.gd ul{margin:0 0 8px;padding-left:20px;line-height:1.55}
+.gd li{margin:4px 0}
+.gd h3{font-size:15px;margin:16px 0 6px}
+.gd-ex{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.gd-ex th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:0 0 6px}
+.gd-ex td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}
+.gd-ex td:first-child{width:48%;padding-right:16px;font-weight:600}
+.gd-k{display:inline-block;font-size:13px;font-weight:600;background:var(--sunk);border-radius:5px;padding:1px 8px;margin:1px 2px 1px 0;white-space:nowrap}
+.gd-in{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.gd-in a{color:var(--accent);text-decoration:none}
+@media (max-width:640px){.gd-ex thead{display:none}.gd-ex tr{display:block;border-top:1px solid var(--line);padding:9px 0}.gd-ex td{display:block;width:auto!important;border:0;padding:1px 0}.gd-ex td:last-child{color:var(--ink-2)}}
+/* Azioni sulle voci (passo 5, dal 2026-12-10): si aprono toccando la voce */
+.az{display:none;grid-column:1/-1;flex-basis:100%;flex-wrap:wrap;gap:6px;margin-top:10px;cursor:default}
+.open>.az{display:flex}
+.steps li.az-li{flex-wrap:wrap;cursor:pointer}
+.az button,.az label,.az-in button{font:inherit;font-size:13.5px;line-height:1.2;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:7px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.az button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.az .ok{border-color:var(--accent);color:var(--accent);font-weight:600}
+.az .dng{color:var(--bad)}
+.az .dng.sicuro{background:var(--bad);border-color:var(--bad);color:#fff}
+.az input[type=date]{font:inherit;font-size:13.5px;border:0;background:transparent;color:inherit;padding:0;min-width:0}
+.az-r{flex-basis:100%;font-size:13px;color:var(--ink-2)}
+.az-in{display:inline-flex;gap:6px;flex:none}
+.az-pend{font-size:13.5px;color:var(--ink-2);margin:0 0 12px}
+.az-err{font-size:13.5px;color:var(--bad);margin:0 0 8px}
+.agenda-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.agenda-f input{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 9px}
+.blk li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.blk li:last-child{border-bottom:0}
+.blk li a{flex:1;min-width:0;border-bottom:0!important}
 .blk{list-style:none;margin:0;padding:0}
 .blk a{display:grid;gap:2px;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
 .blk li:last-child a{border-bottom:0}
@@ -518,7 +553,7 @@ button.kp-tit{cursor:pointer}
       <a href="#posta" data-tab="posta">Posta</a>
       <a href="#automazioni" data-tab="automazioni">Automa&shy;zioni</a>
       <a href="#ottimizzazione" data-tab="ottimizzazione">Ottimiz&shy;zazione</a>
-      <a href="#come-funziona" data-tab="come-funziona">Come funziona</a>
+      <a href="#guida" data-tab="guida" class="evid">Guida</a>
     </nav>
   </div>
 </header>
@@ -619,7 +654,7 @@ async function caricaCliente(id){
     const t = await leggi(c.risultati, "text");
     D.risultati[id] = t ? parseCSV(t) : [];
   }
-  return c;
+  return conAzioni(c);
 }
 
 function parseCSV(t){
@@ -961,6 +996,98 @@ const chiaveGhHTML = ()=>`<form class="kp-key" data-kp-chiave>
     <li>Permissions, Contents: <b>Read and write</b>, poi Generate token</li></ol>
   <div class="kp-add"><input type="text" name="gh-token" autocomplete="off" data-1p-ignore data-lpignore="true" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Incolla qui la chiave" aria-label="Chiave di GitHub"><button class="sbtn pri">Attiva</button></div>
 </form>`;
+/* ---------- Modifiche ai to-do dalla pagina (passo 5, dal 2026-12-10) ----------
+   I pulsanti non scrivono i to-do: aggiungono un'azione alla coda azioni/todo.json dell'archivio dati, con la
+   stessa chiave di scrittura dei Key Points. Il Mac la applica al giro dopo (strumenti/applica_azioni.py, ogni
+   2 ore dalle 8 alle 20) e scrive l'esito in azioni/applicate.json. Nel frattempo la pagina mostra già il
+   risultato applicando lei le azioni ancora in coda. Formato delle azioni: in applica_azioni.py. */
+const CODA_REL = "azioni/todo.json", FATTE_REL = "azioni/applicate.json";
+const AZ = {coda:[], fatte:[]};
+async function caricaAzioni(){
+  try{ await prendiGh(); AZ.coda = (await leggiPunti(CODA_REL)).punti || []; }catch(e){}
+  try{ const f = await leggi(FATTE_REL); AZ.fatte = (f && f.fatte) || []; }catch(e){}
+}
+function pendenti(){ const f = new Set(AZ.fatte.map(x=>x.k)); return AZ.coda.filter(a=>!f.has(a.k)); }
+function erroriRecenti(){ const da = piuGiorni(OGGI,-3); return AZ.fatte.filter(f=>f.esito==="errore" && String(f.q).slice(0,10)>=da); }
+/* Passi e attese del cliente come saranno dopo il giro: si parte sempre dai dati caricati (_p0, _a0). */
+function conAzioni(c){
+  if(!c) return c;
+  if(!c._p0){ c._p0 = c.passi||[]; c._a0 = c.attesa||[]; }
+  let P = c._p0.map(v=>({...v})), A = c._a0.map(v=>({...v}));
+  for(const a of pendenti()){
+    const inP = P.find(v=>v.id===a.id), inA = A.find(v=>v.id===a.id), v = inP||inA;
+    if(!a.id || !v) continue;
+    if(a.tipo==="fatto" || a.tipo==="elimina"){ P = P.filter(x=>x.id!==a.id); A = A.filter(x=>x.id!==a.id); }
+    else if(a.tipo==="priorita") v.p = +a.v;
+    else if(a.tipo==="data"){ if(a.v && v.s && a.v>v.s) v.r = (v.r||0)+1; v.s = a.v||""; delete v.np; }
+    else if(a.tipo==="vista") delete v.nv;
+    else if(a.tipo==="attesa"){ if(inP){ P = P.filter(x=>x.id!==a.id); A.push({...v, a:a.v, dal:OGGI}); } else v.a = a.v; }
+    else if(a.tipo==="aperto" && inA){ A = A.filter(x=>x.id!==a.id); const w = {...v}; delete w.a; delete w.dal; P.push(w); }
+  }
+  c.passi = P; c.attesa = A;
+  return c;
+}
+const riapplica = ()=>Object.values(D.clienti).forEach(conAzioni);
+/* Ridisegna la vista dov'è, senza tornare in cima. */
+async function ridisegnaQui(){ const y = window.scrollY; await route(); window.scrollTo(0, y); }
+let azInCorso = Promise.resolve();
+/* Aggiunge azioni alla coda: subito in pagina, poi nell'archivio. Se il salvataggio fallisce, si tornano indietro. */
+function accoda(azioni, msg, ridisegna=true){
+  if(CIFRATO && !leggiGh()){ toast("Per modificare serve la scrittura: attivala dai Key Points di un cliente"); return Promise.resolve(); }
+  const q = new Date().toISOString();
+  const nuove = azioni.map((a,i)=>({k:Date.now().toString(36)+Math.random().toString(36).slice(2,7)+i, q, ...a}));
+  AZ.coda = [...AZ.coda, ...nuove]; riapplica();
+  const fatto = ridisegna ? ridisegnaQui() : Promise.resolve();
+  /* Una scrittura alla volta: due tocchi veloci non si sovrascrivono. */
+  azInCorso = azInCorso.then(async ()=>{
+    await fatto;
+    try{
+      const gia = new Set(AZ.fatte.map(x=>x.k));
+      await scriviPunti(CODA_REL, p=>[...p.filter(x=>!gia.has(x.k) && !nuove.some(n=>n.k===x.k)), ...nuove], "Azioni");
+      if(msg) toast(msg);
+    }catch(err){
+      AZ.coda = AZ.coda.filter(x=>!nuove.includes(x)); riapplica(); if(ridisegna) await ridisegnaQui();
+      if(err instanceof ErroreGh){ salvaGh(""); ghScaduta = true; toast("La chiave di GitHub non vale più: rinnovala dai Key Points"); }
+      else if(err instanceof ErroreChiave) route();
+      else toast("Non salvato: "+(err.message||err));
+    }
+  });
+  return azInCorso;
+}
+function segnaVista(el){
+  el.removeAttribute("data-nv");
+  el.querySelectorAll(".tag.dc").forEach(t=>{ if(t.textContent==="nuova") t.remove(); });
+  accoda([{tipo:"vista", id:el.querySelector("[data-azv]")?.dataset.azv}].filter(a=>a.id), "", false);
+}
+const MSG_AZ = {fatto:"Segnata fatta", elimina:"Eliminata", aperto:"Torna da fare", attesa:"Messa in attesa",
+  "blocco-fatto":"Blocco fatto", "blocco-togli":"Blocco tolto"};
+document.addEventListener("click", e=>{
+  const bx = e.target.closest("[data-azb-x]");
+  if(bx){ e.preventDefault(); const tipo = bx.dataset.azbX; accoda([{tipo, id:bx.closest("[data-azb]").dataset.azb}], MSG_AZ[tipo]); return; }
+  const b = e.target.closest("[data-az]"); if(!b) return;
+  e.preventDefault();
+  const id = b.closest("[data-azv]").dataset.azv, tipo = b.dataset.az;
+  if(tipo==="elimina" && !b.classList.contains("sicuro")){ b.classList.add("sicuro"); b.textContent = "Sicuro? Elimina"; return; }
+  let v = b.dataset.v;
+  if(tipo==="attesa"){ v = prompt("Chi o cosa la sblocca?"); if(v===null) return; v = v.trim() || "da definire"; }
+  const a = {tipo, id};
+  if(v!==undefined) a.v = tipo==="priorita" ? +v : v;
+  accoda([a], tipo==="priorita" ? `Priorità ${v}` : tipo==="data" ? "Data tolta" : MSG_AZ[tipo]);
+});
+document.addEventListener("change", e=>{
+  const inp = e.target.closest("[data-az-data]"); if(!inp || !inp.value) return;
+  accoda([{tipo:"data", id:inp.closest("[data-azv]").dataset.azv, v:inp.value}], `Scade il ${dm(inp.value)}`);
+});
+document.addEventListener("submit", e=>{
+  const f = e.target.closest("[data-agenda]"); if(!f) return;
+  e.preventDefault();
+  const g = f.querySelector("input[name=g]").value; if(!g) return;
+  const a = {tipo:"blocco", cliente:f.dataset.agenda, giorno:g};
+  if(FILTRO.pf) a.pf = [FILTRO.pf];
+  if(FILTRO.at) a.at = FILTRO.at;
+  accoda([a], `Blocco il ${dm(g)}`);
+});
+
 /* Testo dei punti: righe a capo e **grassetto**. Si salva come testo semplice, si mostra con esc() + <b>/<br>. */
 const kpTesto = t=>esc(t).replace(/\*\*([\s\S]+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
 function daEditor(el){
@@ -1230,7 +1357,18 @@ function voceTodo(v, nome, att, gruppo){
   const etich = `${tag?`<span class="ti-tag">${esc(tag)}</span>`:""}${pr}${v.nv?`<span class="tag dc">nuova</span>`:""}${v.dc?`<span class="tag dc">da confermare</span>`:""}${filt.length?`<span class="ti-f">${esc(filt.join(" · "))}</span>`:""}`;
   const aspetta = att && v.a ? `<div class="ti-a">aspetta <b>${esc(v.a)}</b>${v.dal?` · ${giorni(v.dal)}`:""}</div>` : "";
   const data = att ? "" : np ? `<span class="qd">dal ${dm(v.np)}</span>` : quando(v.s);
-  return `<li class="ti${lt?" late":""}${np?" np":""}" data-apri tabindex="0"><div class="ti-t">${esc(t)}</div>${data}${etich||aspetta?`<div class="ti-sub">${etich}${aspetta}</div>`:""}</li>`;
+  return `<li class="ti${lt?" late":""}${np?" np":""}" data-apri tabindex="0"${v.nv?` data-nv="${esc(v.id)}"`:""}><div class="ti-t">${esc(t)}</div>${data}${etich||aspetta?`<div class="ti-sub">${etich}${aspetta}</div>`:""}${barraAzioni(v, att)}</li>`;
+}
+/* Pulsanti di una voce, visibili quando la voce è aperta. Le voci in attesa: Sbloccata, Fatto, Elimina. */
+function barraAzioni(v, att){
+  if(!v.id) return "";
+  const id = esc(v.id);
+  if(att) return `<div class="az" data-azv="${id}"><button class="ok" data-az="aperto">Sbloccata</button><button data-az="fatto">Fatto</button><button class="dng" data-az="elimina">Elimina</button></div>`;
+  const pr = [1,2,3].map(n=>`<button data-az="priorita" data-v="${n}"${(v.p||2)===n?' class="on" aria-pressed="true"':""} aria-label="Priorità ${n}">P${n}</button>`).join("");
+  return `<div class="az" data-azv="${id}"><button class="ok" data-az="fatto">Fatto</button>${pr}
+    <label>Scade <input type="date" data-az-data value="${v.s||""}" min="${OGGI}"></label>${v.s?`<button data-az="data" data-v="">Togli data</button>`:""}
+    <button data-az="attesa">In attesa</button><button class="dng" data-az="elimina">Elimina</button>
+    ${v.s && (v.r||0)>=2 ? `<div class="az-r">Spostata già ${v.r} volte: forse è meglio togliere la data e tenere la priorità.</div>`:""}</div>`;
 }
 /* Da fare: Con scadenza (dalla più vicina) → Priorità 1 → 2 → 3; i "non prima del" in fondo al loro gruppo, in grigio. */
 function listaTodo(list, nome, att){
@@ -1245,7 +1383,7 @@ function listaTodo(list, nome, att){
   return g.filter(([,l])=>l.length).map(([k,l])=>`<div class="grp-h">${k}<span>${l.length}</span></div>${ul(l,k)}`).join("");
 }
 function pannelloTodo(c){
-  return `${filtriHTML([...(c.passi||[]), ...(c.attesa||[])], FILTRO)}<div id="todo-body">${corpoTodo(c)}</div>`;
+  return `${avvisiAzioni()}${filtriHTML([...(c.passi||[]), ...(c.attesa||[])], FILTRO)}<div id="todo-body">${corpoTodo(c)}</div>`;
 }
 function corpoTodo(c){
   const passi = (c.passi||[]).filter(v=>passaFiltro(v,FILTRO)), att = (c.attesa||[]).filter(v=>passaFiltro(v,FILTRO));
@@ -1258,7 +1396,26 @@ function corpoTodo(c){
     <div class="sec-h" style="margin-bottom:12px"><h2 style="margin:0">In attesa</h2><span class="stato-dati">${att.length}</span></div>
     ${listaTodo(att, c.nome, true)}
   </section>
-  </div>`;
+  </div>
+  ${agendaHTML(c)}`;
+}
+/* Avvisi sulle modifiche fatte da qui: quante aspettano il giro del Mac, e quelle non riuscite (ultimi 3 giorni). */
+function avvisiAzioni(){
+  const n = pendenti().length, err = erroriRecenti();
+  return `${err.map(f=>`<div class="az-err">Una modifica non è andata: ${esc(f.msg)}</div>`).join("")}${n?`<div class="az-pend">${n} ${n===1?"modifica si applica":"modifiche si applicano"} ai to-do al prossimo giro (ogni 2 ore, dalle 8 alle 20). Qui le vedi già.</div>`:""}`;
+}
+/* Blocchi di lavoro del cliente: quelli in agenda e il modulo per aggiungerne uno con il filtro scelto sopra. */
+function agendaHTML(c){
+  const pen = pendenti(), viaB = new Set(pen.filter(a=>a.tipo==="blocco-togli"||a.tipo==="blocco-fatto").map(a=>a.id));
+  const bl = (D.indice.agenda||[]).filter(b=>b.cliente===c.id && !viaB.has(b.id))
+    .concat(pen.filter(a=>a.tipo==="blocco" && a.cliente===c.id).map(a=>({...a, pend:true})))
+    .sort((a,b)=>a.giorno.localeCompare(b.giorno));
+  const f = b=>[...(b.pf||[]).map(x=>PF_CORTO[x]||x), b.at?nomeTass("attivita",b.at):""].filter(Boolean).join(" · ");
+  const filtro = f({pf:FILTRO.pf?[FILTRO.pf]:[], at:FILTRO.at});
+  return `<section class="box"><h2>Blocchi di lavoro</h2>
+    ${bl.length?`<ul class="steps">${bl.map(b=>`<li><span>${esc(dataLunga(b.giorno))}${f(b)?` <span class="qd">${esc(f(b))}</span>`:""}${b.pend?` <span class="qd">al prossimo giro</span>`:""}</span>${b.pend?"":`<span class="az-in" data-azb="${esc(b.id)}"><button data-azb-x="blocco-togli">Togli</button></span>`}</li>`).join("")}</ul>`:`<div class="ph">Nessun blocco in agenda.</div>`}
+    <form class="agenda-f" data-agenda="${esc(c.id)}"><input type="date" name="g" min="${OGGI}" value="${piuGiorni(OGGI,1)}" required aria-label="Giorno del blocco"><button class="sbtn pri">Metti in agenda</button><span class="az-r">${filtro?`Il blocco aprirà l'elenco filtrato per ${esc(filtro)}.`:"Per un blocco su una sola piattaforma o un solo ambito, scegli prima il filtro qui sopra."}</span></form>
+  </section>`;
 }
 
 /* Pagina della barra in alto per i clienti con gruppo: barra (Ottimizzazione lavoro): solo i to-do. */
@@ -1369,7 +1526,8 @@ function initCliente(c, tab){
 function initTodo(c, base){
   const root = $("#app");
   {
-    const apri = el=>el.classList.toggle("open");
+    /* Aprire una voce "nuova" (classificata da Claude) vale come averla vista: l'etichetta si toglie. */
+    const apri = el=>{ if(el.classList.toggle("open") && el.dataset.nv) segnaVista(el); };
     const ridisegna = ()=>{
       history.replaceState(null, "", `${base}${filtroQS(FILTRO)}`);
       const f = root.querySelector(".filtri"), nuovo = filtriHTML([...(c.passi||[]), ...(c.attesa||[])], FILTRO);
@@ -1380,9 +1538,10 @@ function initTodo(c, base){
       const ch = e.target.closest("[data-f]");
       if(ch){ const k = ch.dataset.f, val = ch.dataset.v; FILTRO = {...FILTRO, [k]: FILTRO[k]===val ? "" : val}; ridisegna(); return; }
       if(e.target.closest("[data-ftogli]")){ FILTRO = {...SENZA_FILTRO}; ridisegna(); return; }
+      if(e.target.closest(".az")) return;  // i pulsanti della voce li gestisce il gestore delle azioni
       const v = e.target.closest("[data-apri]"); if(v) apri(v);
     });
-    root.addEventListener("keydown", e=>{ const v = e.target.closest?.("[data-apri]"); if(v && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); apri(v); } });
+    root.addEventListener("keydown", e=>{ if(e.target.closest?.(".az")) return; const v = e.target.closest?.("[data-apri]"); if(v && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); apri(v); } });
     return null;
   }
 }
@@ -1447,17 +1606,33 @@ function contiBlocco(b){
 }
 function blocchiOggiHTML(bl){
   if(!bl.length) return `<div class="ph">Nessun blocco di lavoro in agenda oggi.</div>`;
-  return `${bl.length>3?`<div class="avviso">${bl.length} blocchi oggi: più di 3.</div>`:""}<ul class="blk">${bl.map(b=>`<li><a href="${linkBlocco(b)}"><span class="n">${esc(nomeBlocco(b))}</span><span class="c">${contiBlocco(b)}</span>${b.nota?`<span class="nt">${esc(b.nota)}</span>`:""}</a></li>`).join("")}</ul>`;
+  return `${bl.length>3?`<div class="avviso">${bl.length} blocchi oggi: più di 3.</div>`:""}<ul class="blk">${bl.map(b=>`<li><a href="${linkBlocco(b)}"><span class="n">${esc(nomeBlocco(b))}</span><span class="c">${b.pend?"al prossimo giro":contiBlocco(b)}</span>${b.nota?`<span class="nt">${esc(b.nota)}</span>`:""}</a>${b.pend?"":`<span class="az-in" data-azb="${esc(b.id)}"><button data-azb-x="blocco-fatto">Fatto</button><button data-azb-x="blocco-togli">Togli</button></span>`}</li>`).join("")}</ul>`;
+}
+/* Oggi con le modifiche fatte da qui e non ancora applicate dal Mac: voci chiuse tolte, date cambiate,
+   blocchi fatti o tolti nascosti, blocchi nuovi di oggi aggiunti. */
+function oggiConAzioni(){
+  const I = D.indice, pen = pendenti();
+  const via = new Set(pen.filter(a=>a.tipo==="fatto"||a.tipo==="elimina"||a.tipo==="attesa").map(a=>a.id));
+  const nd = {}; pen.filter(a=>a.tipo==="data").forEach(a=>{ nd[a.id] = a.v||""; });
+  const sist = v=> via.has(v.id) ? null : (v.id in nd ? {...v, s:nd[v.id]} : v);
+  const fra7 = piuGiorni(OGGI,7);
+  const sc = (I.scadenze_oggi||I.blocchi_oggi||[]).map(b=>({...b, voci:b.voci.map(sist).filter(v=>v && v.s && v.s<=OGGI)})).filter(b=>b.voci.length);
+  const ia = (I.in_arrivo||[]).map(sist).filter(v=>v && v.s && v.s>OGGI && v.s<=fra7);
+  const viaB = new Set(pen.filter(a=>a.tipo==="blocco-fatto"||a.tipo==="blocco-togli").map(a=>a.id));
+  const nome = id=>(I.clienti.find(c=>c.id===id)||{}).nome || id;
+  const bl = (I.agenda||[]).filter(b=>b.giorno===OGGI && !viaB.has(b.id))
+    .concat(pen.filter(a=>a.tipo==="blocco" && a.giorno===OGGI).map(a=>({cliente:a.cliente, nome:nome(a.cliente), giorno:a.giorno, pf:a.pf||[], at:a.at||"", nota:a.nota||"", pend:true})));
+  return {bl, sc, ia};
 }
 function listaOggiHTML(sc){
   if(!sc.length) return `<div class="ph">Nessuna scadenza oggi.</div>`;
   // Clienti fuori dall'elenco (es. Saccani Viaggi): il nome resta senza link, non hanno una scheda.
   const inElenco = id=>D.indice.clienti.some(c=>c.id===id);
-  return sc.map(b=>`<div class="cli-blk"><div class="cli-h">${inElenco(b.cliente)?`<a href="#c/${b.cliente}/todo">${esc(b.nome)}</a>`:`<b>${esc(b.nome)}</b>`}<span>${b.voci.length}</span></div><ul class="steps">${b.voci.map(v=>`<li><span class="tx">${esc(testoBreve(v.t, b.nome))}${v.dc?' <span class="tag dc">da confermare</span>':""}</span>${dueHTML(v.s)}</li>`).join("")}</ul></div>`).join("");
+  return sc.map(b=>`<div class="cli-blk"><div class="cli-h">${inElenco(b.cliente)?`<a href="#c/${b.cliente}/todo">${esc(b.nome)}</a>`:`<b>${esc(b.nome)}</b>`}<span>${b.voci.length}</span></div><ul class="steps">${b.voci.map(v=>`<li class="az-li" data-apri tabindex="0"><span class="tx">${esc(testoBreve(v.t, b.nome))}${v.dc?' <span class="tag dc">da confermare</span>':""}</span>${dueHTML(v.s)}${barraAzioni(v, false)}</li>`).join("")}</ul></div>`).join("");
 }
 function inArrivoHTML(ia){
   if(!ia.length) return `<div class="ph">Nessuna scadenza nei prossimi 7 giorni.</div>`;
-  return `<ul class="steps">${ia.map(v=>`<li><span class="tx"><span class="cl">${esc(v.nome)}</span> ${esc(testoBreve(v.t, v.nome))}</span>${dueHTML(v.s)}</li>`).join("")}</ul>`;
+  return `<ul class="steps">${ia.map(v=>`<li class="az-li" data-apri tabindex="0"><span class="tx"><span class="cl">${esc(v.nome)}</span> ${esc(testoBreve(v.t, v.nome))}</span>${dueHTML(v.s)}${barraAzioni(v, false)}</li>`).join("")}</ul>`;
 }
 function foglioHTML(bl, sc, ia){
   const n = sc.reduce((a,b)=>a+b.voci.length,0);
@@ -1474,10 +1649,10 @@ function foglioHTML(bl, sc, ia){
   </div>`;
 }
 function viewOggi(){
-  const I = D.indice, bl = (I.agenda||[]).filter(b=>b.giorno===OGGI);
-  const sc = I.scadenze_oggi||I.blocchi_oggi||[], ia = I.in_arrivo||[];
+  const {bl, sc, ia} = oggiConAzioni();
   return `<div class="view">
   <div class="sec-h"><div><h1>Oggi</h1><div class="sub">Blocchi di lavoro e scadenze vere</div></div><button class="sbtn btn-print" data-stampa>Stampa</button></div>
+  ${avvisiAzioni()}
   <section class="box"><h2>Blocchi di lavoro</h2>${blocchiOggiHTML(bl)}</section>
   <section class="box"><h2>Scadenze di oggi e scadute</h2>${listaOggiHTML(sc)}</section>
   <section class="box"><h2>In arrivo, prossimi 7 giorni</h2>${inArrivoHTML(ia)}</section>
@@ -1486,7 +1661,11 @@ function viewOggi(){
   </div>`;
 }
 function initOggi(){
-  $("#app").addEventListener("click", e=>{ if(e.target.closest("[data-stampa]")) window.print(); });
+  $("#app").addEventListener("click", e=>{
+    if(e.target.closest("[data-stampa]")){ window.print(); return; }
+    if(e.target.closest(".az, .az-in, a")) return;
+    const v = e.target.closest("[data-apri]"); if(v) v.classList.toggle("open");
+  });
   return null;
 }
 
@@ -1592,138 +1771,111 @@ function viewVuota(titolo, sotto, testo){
   <section class="box">${inArrivo(testo)}</section></div>`;
 }
 
-/* ---------- Come funziona ---------- */
-const CASI = [
-  {t:"Mi viene in mente una cosa", s:[
-    [["tg"],"Scrivi al bot Telegram, come oggi."],
-    [["a-tg","todo"],"Claude la smista: capisce il cliente e la mette nei to-do di lavoro."],
-    [["a-oggi","oggi","a-passi","passi"],"Compare in Oggi e nei Prossimi passi del cliente."]]},
-  {t:"Devo spostare o cancellare una voce", s:[
-    [["oggi"],"In Oggi tocchi la voce, poi Sposta o Elimina. Arriva con la tappa 3."],
-    [["a-oggi","todo"],"Il Cruscotto lo scrive nei to-do. Fine, nessuna sessione da aprire."]]},
-  {t:"Dipende da qualcun altro", s:[
-    [["oggi"],"Tocchi Metti in attesa e scrivi chi o cosa la sblocca. Arriva con la tappa 3."],
-    [["attesa"],"Esce da Oggi, senza data. Resta visibile in In attesa, nel cliente."],
-    [["passi"],"Quando arriva, tocchi Sbloccata: torna nei Prossimi passi."]]},
-  {t:"La passo a Dario", s:[
-    [["oggi"],"Tocchi Passa a, poi Dario. Si accende quando il team userà TASS."],
-    [["a-out","tass"],"Diventa un task di Dario in TASS ed esce dai tuoi."],
-    [["a-in","passi"],"La rivedi nel cliente, con il suo nome, in sola lettura."]]},
-  {t:"Claude modifica una campagna", s:[
-    [["cl"],"Claude modifica la campagna mentre lavorate."],
-    [["a-cl","varA"],"Propone la riga della variazione. La approvi tu."],
-    [["a-var","var"],"La riga compare in Variazioni."],
-    [["plat","a-plat","risA","a-ris","ris"],"Il numero arriva da solo in Risultati."]]}
-];
-function diagramma(){
-  const N = (k,x,y,w,h,l,sub,cls="")=>{
-    const cx = x+w/2, cy = y+h/2;
-    return `<g class="n ${cls}" data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/>`+
-      (sub ? `<text class="nl" x="${cx}" y="${cy-3}" text-anchor="middle">${l}</text><text class="ns" x="${cx}" y="${cy+12}" text-anchor="middle">${sub}</text>`
-           : `<text class="nl" x="${cx}" y="${cy+4.5}" text-anchor="middle">${l}</text>`)+`</g>`;
-  };
-  const A = (k,x,y1,y2,lab="",lx=0,ly=0,anc="start",dbl=false)=>{
-    const d = Math.sign(y2-y1), h = 7;
-    const head = (yy,dd)=>`<polygon points="${x-4.5},${yy-dd*h} ${x+4.5},${yy-dd*h} ${x},${yy}"/>`;
-    return `<g class="ar" data-k="${k}"><line x1="${x}" y1="${dbl?y1+d*h:y1}" x2="${x}" y2="${y2-d*h}"/>${head(y2,d)}${dbl?head(y1,-d):""}${lab?`<text x="${lx}" y="${ly}" text-anchor="${anc}">${lab}</text>`:""}</g>`;
-  };
-  return `<svg class="dg" id="dg" viewBox="-9 -2 378 502" role="img" aria-label="Telegram, riunioni, Claude e piattaforme scrivono in tre archivi: to-do di lavoro, variazioni, risultati. Il Cruscotto legge gli archivi e mostra Oggi e la scheda cliente; Oggi si stampa. TASS è la stanza del team, con una freccia in uscita e una in entrata. Il personale è a parte.">
-  <g class="bg">
-    <rect class="fr" x="-6" y="212" width="372" height="102" rx="10"/>
-    <rect class="lg-bg" x="136" y="205" width="80" height="14"/>
-    <text class="lg" x="176" y="216" text-anchor="middle">CRUSCOTTO</text>
-    <rect class="sch" x="72" y="220" width="290" height="88" rx="7"/>
-    <text class="sch-l" x="190" y="291">Scheda cliente</text>
-  </g>
-  ${N("tg",0,0,84,46,"Telegram","scrivi al bot")}
-  ${N("riu",92,0,84,46,"Riunioni","riviste")}
-  ${N("cl",184,0,84,46,"Claude","modifica")}
-  ${N("plat",276,0,84,46,"Piattaforme","Google, Meta")}
-  ${A("a-tg",42,48,98,"smista",48,78)}
-  ${A("a-riu",134,48,98)}
-  ${A("a-cl",226,48,98,"approvi",232,78)}
-  ${A("a-plat",318,48,98,"da sole",324,78)}
-  ${N("todo",0,100,176,44,"To-do di lavoro","archivio")}
-  ${N("varA",184,100,84,44,"Variazioni","archivio")}
-  ${N("risA",276,100,84,44,"Risultati","archivio")}
-  ${A("a-oggi",35,146,224,"sistemi",41,182,"start",true)}
-  ${A("a-passi",127,146,224)}
-  ${A("a-var",226,146,224)}
-  ${A("a-ris",318,146,224)}
-  ${N("oggi",0,226,70,34,"Oggi","","c")}
-  ${N("passi",78,226,98,34,"Prossimi passi","","c")}
-  ${N("var",184,226,84,34,"Variazioni","","c")}
-  ${N("ris",276,226,84,34,"Risultati","","c")}
-  ${N("attesa",78,268,98,34,"In attesa","","c")}
-  ${A("a-stampa",35,262,350)}
-  ${N("stampa",0,352,70,44,"Stampa","foglio A4")}
-  ${A("a-out",214,316,370,"passo a un collega",208,340,"end")}
-  ${A("a-in",330,370,316,"vedo i loro task",324,357,"end")}
-  ${N("tass",150,372,210,56,"TASS","stanza del team","dash")}
-  <g class="bg pers"><rect x="0" y="452" width="124" height="44" rx="7"/><text class="pl" x="62" y="471" text-anchor="middle">Personale</text><text class="ps" x="62" y="486" text-anchor="middle">a parte</text></g>
-  </svg>`;
-}
-function viewCome(){
-  return `<div class="view">
-  <div><h1>Come funziona</h1><div class="sub">Ogni casella legge da un solo archivio</div></div>
-  <section class="box">
-    <figure class="dg-fig" id="dgfig">
-      <div class="dg-wrap">${diagramma()}</div>
-      <div class="step" id="step" aria-live="polite"></div>
-    </figure>
-  </section>
-  <section class="box">
-    <h2>Prova un caso</h2>
-    <div class="casi">${CASI.map((c,i)=>`<button class="caso" data-caso="${i}" aria-pressed="false">${c.t}</button>`).join("")}</div>
-  </section>
-  <section class="box">
-    <h2>Cosa usi</h2>
-    <ul class="uso">
-      <li><b>Telegram</b><span>butti dentro</span></li>
-      <li><b>Cruscotto</b><span>guardi e sistemi</span></li>
-      <li><b>Claude</b><span>lavori</span></li>
+/* ---------- Guida (dal 2026-12-10, al posto del diagramma "Come funziona") ----------
+   Richiesta di Paolo: una pagina chiara, semplice, con esempi, su come funziona il suo Cruscotto.
+   Va tenuta allineata alla pagina: chi cambia un comportamento qui sopra aggiorna anche la Guida. */
+function viewGuida(){
+  const K = t=>`<span class="gd-k">${t}</span>`;
+  const sez = [["gd-1","In breve"],["gd-2","Aggiungere un to-do"],["gd-3","Priorità e date"],["gd-4","Sistemare una voce"],
+    ["gd-5","Blocchi di lavoro"],["gd-6","Il menu"],["gd-7","La scheda di un cliente"],["gd-8","Quando si aggiorna"]];
+  return `<div class="view gd">
+  <div><h1>Guida</h1><div class="sub">Come funziona il tuo Cruscotto</div></div>
+  <section class="box"><div class="gd-in">${sez.map(([id,t])=>`<a href="#guida" data-gd="${id}">${t}</a>`).join("")}</div></section>
+
+  <section class="box" id="gd-1"><h2>In breve</h2>
+    <p>Il Cruscotto mostra il tuo lavoro, cliente per cliente: risultati, modifiche alle campagne, cose da fare.</p>
+    <ul>
+      <li><b>Butti dentro</b> le cose da fare scrivendo al bot Telegram, come sempre.</li>
+      <li><b>Le sistemi qui</b>: segni fatto, cambi priorità o data, elimini, fissi i giorni di lavoro.</li>
+      <li><b>Ci lavori con Claude</b>, che legge da qui e scrive qui.</li>
     </ul>
-    <div class="nota"><span>Solo lavoro. Il personale avrà una pagina sua.</span><span>TASS è del team: i tuoi to-do non ci entrano. Il legame si accende quando il team userà TASS.</span></div>
+    <p>Solo lavoro: le cose personali non compaiono. I numeri sono sempre veri: se un dato non c'è ancora, c'è scritto "in arrivo".</p>
   </section>
-  <section class="box">
-    <h2>Quando si aggiorna</h2>
-    <ul class="uso">
-      <li><b>Risultati</b><span>ogni mattina, da soli, anche a Mac spento</span></li>
-      <li><b>Il resto</b><span>dopo il foglio del mattino e quando lo chiedi a Claude</span></li>
+
+  <section class="box" id="gd-2"><h2>Aggiungere un to-do</h2>
+    <p>Scrivi al bot Telegram come ti viene. Claude capisce cliente, piattaforma, ambito, priorità e data, e mette la voce al posto giusto. La trovi nel Cruscotto entro 2 ore (dalle 8 alle 20).</p>
+    <table class="gd-ex"><thead><tr><th>Scrivi</th><th>Diventa</th></tr></thead><tbody>
+      <tr><td>Bertoli setup tracciamenti, priorità 1</td><td>Bertoli Arredamenti, ${K("Priorità 1")} ${K("Tracciamenti")}, senza data</td></tr>
+      <tr><td>Bonacini spegni inserzioni Natale 14/12</td><td>Bonacini Morani, ${K("Meta Ads")}, scade il 14/12: quel giorno è in Oggi</td></tr>
+      <tr><td>Ceabis controllare search terms Pmax</td><td>Ceabis, ${K("Google Ads")} ${K("Ottimizzazione")} ${K("Priorità 2")}</td></tr>
+      <tr><td>Vezzani cremation nuove keyword urgente</td><td>Gruppo Vezzani, ${K("Priorità 1")} ("urgente" vale come priorità 1)</td></tr>
+      <tr><td>Migliorare la skill dei report, p3</td><td>Ottimizzazione lavoro (voce in alto nel menu), ${K("Priorità 3")}</td></tr>
+      <tr><td>Giovedì Alta Infissi campagne</td><td>Non un to-do: un blocco di lavoro su Alta Infissi giovedì</td></tr>
+      <tr><td>Comprare il regalo per Silvia entro sabato</td><td>Personale: va nei tuoi to-do, non nel Cruscotto</td></tr>
+    </tbody></table>
+    <p style="margin-top:12px">Le voci arrivate così hanno l'etichetta ${K("nuova")}: è come Claude le ha classificate. Quando apri la voce l'etichetta sparisce. Se qualcosa è sbagliato, correggilo da qui o dillo a Claude.</p>
+    <p>Altri modi: chiedi a Claude in chat ("aggiungi per Ceabis..."), oppure nascono dalle riunioni, dopo che le hai riviste.</p>
+  </section>
+
+  <section class="box" id="gd-3"><h2>Priorità e date</h2>
+    <ul>
+      <li><b>Ogni voce ha una priorità</b>: 1, 2 o 3. Lavori la 1; quando è vuota passi alla 2. Se non la dici, vale la 2.</li>
+      <li><b>La data solo se è vera</b>: un lancio, una consegna promessa, un evento. Una voce senza data non finisce in Oggi: resta nell'elenco del cliente, nella sua priorità.</li>
+      <li><b>"dal 20/01"</b> in grigio vuol dire "non prima del 20 gennaio": la voce c'è, ma non è ancora il suo momento.</li>
+      <li><b>Spostata due volte</b>: il Cruscotto te lo fa notare. Di solito vuol dire che la data non era vera: toglila e tieni la priorità.</li>
     </ul>
-    ${CIFRATO?`<div class="btns"><button class="sbtn dng" data-togli-chiave>Esci da questo dispositivo</button></div>`:""}
+  </section>
+
+  <section class="box" id="gd-4"><h2>Sistemare una voce</h2>
+    <p><b>Tocca la voce</b>: si apre e compaiono i pulsanti.</p>
+    <table class="gd-ex"><tbody>
+      <tr><td>${K("Fatto")}</td><td>La voce sparisce e va in archivio come fatta.</td></tr>
+      <tr><td>${K("P1")} ${K("P2")} ${K("P3")}</td><td>Cambia la priorità.</td></tr>
+      <tr><td>${K("Scade")}</td><td>Metti o cambi la data. ${K("Togli data")} la toglie.</td></tr>
+      <tr><td>${K("In attesa")}</td><td>Scrivi chi la sblocca (es. "Giorgia, export clienti"): passa in In attesa. Quando arriva tocchi ${K("Sbloccata")}.</td></tr>
+      <tr><td>${K("Elimina")}</td><td>Per una voce che non serve più. Chiede conferma con un secondo tocco.</td></tr>
+    </tbody></table>
+    <p style="margin-top:12px">La modifica la vedi subito, su tutti i tuoi dispositivi. I to-do veri si aggiornano al giro successivo del Mac, ogni 2 ore dalle 8 alle 20. In cima trovi quante modifiche aspettano il giro; se una non riesce te lo scrive in rosso.</p>
+    <p>Per modificare serve la chiave di scrittura, la stessa dei Key Points: la attivi una volta sola, poi vale su ogni dispositivo.</p>
+  </section>
+
+  <section class="box" id="gd-5"><h2>Blocchi di lavoro</h2>
+    <p>Un blocco è "quel giorno lavoro su quel cliente". Non è un to-do: serve a decidere dove metti la testa.</p>
+    <ul>
+      <li><b>Da Telegram</b>: "Giovedì Alta Infissi campagne Google".</li>
+      <li><b>Da qui</b>: nella scheda To-do del cliente, in fondo, scegli il giorno e tocchi ${K("Metti in agenda")}. Se prima hai scelto un filtro (es. Google Ads, Ottimizzazione), il blocco lo ricorda.</li>
+      <li><b>Il giorno del blocco</b> lo trovi in Oggi, con quante priorità 1 e scadenze ha. Toccandolo si apre l'elenco del cliente già filtrato. Alla fine tocchi ${K("Fatto")}, oppure ${K("Togli")}.</li>
+      <li><b>Un blocco non fatto</b> non passa al giorno dopo: diventa "saltato" e lo vedi accanto al cliente.</li>
+    </ul>
+  </section>
+
+  <section class="box" id="gd-6"><h2>Il menu</h2>
+    <table class="gd-ex"><tbody>
+      <tr><td>Clienti</td><td>L'elenco. Sotto ogni cliente: voci in priorità 1, scadenze vicine, ultimo blocco fatto e prossimo.</td></tr>
+      <tr><td>Oggi</td><td>Blocchi di oggi, scadenze di oggi e scadute, in arrivo nei 7 giorni. Si stampa in A4.</td></tr>
+      <tr><td>Posta</td><td>Arriverà qui il report della posta.</td></tr>
+      <tr><td>Automazioni</td><td>Cosa ha girato e se qualcosa è fallito (segno rosso).</td></tr>
+      <tr><td>Ottimizzazione</td><td>Gli sviluppi da fare sul tuo modo di lavorare: skill, automazioni, metodo.</td></tr>
+      <tr><td>Guida</td><td>Questa pagina.</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="box" id="gd-7"><h2>La scheda di un cliente</h2>
+    <table class="gd-ex"><tbody>
+      <tr><td>Home</td><td>Risultati mese per mese, le scadenze e le priorità 1, i tuoi Key Points.</td></tr>
+      <tr><td>Campagne</td><td>Spesa, risultati e costo per risultato di ogni campagna.</td></tr>
+      <tr><td>Variazioni</td><td>Le modifiche fatte alle campagne, una riga ciascuna con il link al dettaglio.</td></tr>
+      <tr><td>To-do</td><td>Da fare e in attesa, con i filtri Piattaforma, Campagna, Ambito, e i blocchi di lavoro.</td></tr>
+      <tr><td>Scheda</td><td>KPI, obiettivi e accordi.</td></tr>
+      <tr><td>Rinnovo</td><td>Gli spunti per il rinnovo del contratto, che scrivi tu.</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="box" id="gd-8"><h2>Quando si aggiorna</h2>
+    <table class="gd-ex"><tbody>
+      <tr><td>Risultati</td><td>Ogni mattina, da soli, anche a Mac spento.</td></tr>
+      <tr><td>Messaggi Telegram, tue modifiche, to-do, variazioni</td><td>Ogni 2 ore dalle 8 alle 20, dal Mac. A Mac spento aspettano il primo giro dopo l'accensione.</td></tr>
+      <tr><td>Key Points e Rinnovo</td><td>Subito, appena salvi.</td></tr>
+    </tbody></table>
+    ${CIFRATO?`<div class="btns" style="margin-top:14px"><button class="sbtn dng" data-togli-chiave>Esci da questo dispositivo</button></div>`:""}
   </section>
   </div>`;
 }
-let comeT;
-function initCome(){
-  const root = $("#app"), dg = $("#dg"), step = $("#step");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let ci = null, si = 0, auto = false;
-  const show = ()=>{
-    clearTimeout(comeT);
-    dg.querySelectorAll("[data-k]").forEach(g=>g.classList.remove("on","now"));
-    if(ci==null){ dg.classList.remove("play"); step.innerHTML = `<div class="tx idle">Scegli un caso qui sotto: il disegno si accende passo per passo.</div>`; return; }
-    const c = CASI[ci];
-    dg.classList.add("play");
-    c.s.slice(0,si+1).forEach((st,i)=>st[0].forEach(k=>{ const g = dg.querySelector(`[data-k="${k}"]`); if(!g) return; g.classList.add("on"); if(i===si) g.classList.add("now"); }));
-    step.innerHTML = `<div class="nb">${esc(c.t)} · passo ${si+1} di ${c.s.length}</div>
-      <div class="nav"><button data-st="-1" aria-label="Passo precedente" ${si?"":"disabled"}>&#8249;</button><button data-st="1" aria-label="Passo successivo" ${si<c.s.length-1?"":"disabled"}>&#8250;</button></div>
-      <div class="tx">${c.s[si][1]}</div>`;
-    if(auto && si<c.s.length-1) comeT = setTimeout(()=>{ si++; show(); }, 2600);
-  };
-  show();
-  root.addEventListener("click", e=>{
-    if(e.target.closest("[data-togli-chiave]")){ salvaChiave(""); salvaGh(""); location.hash="#clienti"; location.reload(); return; }
-    const b = e.target.closest("[data-caso]");
-    if(b){
-      ci = +b.dataset.caso; si = 0; auto = true;
-      root.querySelectorAll("[data-caso]").forEach(x=>x.setAttribute("aria-pressed", x===b));
-      $("#dgfig").scrollIntoView({behavior:reduce?"auto":"smooth", block:"start"});
-      show(); return;
-    }
-    const s = e.target.closest("[data-st]");
-    if(s && ci!=null){ auto = false; si = Math.max(0, Math.min(CASI[ci].s.length-1, si + +s.dataset.st)); show(); }
+function initGuida(){
+  $("#app").addEventListener("click", e=>{
+    if(e.target.closest("[data-togli-chiave]")){ salvaChiave(""); salvaGh(""); location.hash = "#clienti"; location.reload(); return; }
+    const a = e.target.closest("[data-gd]");
+    if(a){ e.preventDefault(); document.getElementById(a.dataset.gd)?.scrollIntoView({behavior:"smooth", block:"start"}); }
   });
   return null;
 }
@@ -1752,7 +1904,6 @@ function mostraChiave(motivo){
 }
 async function route(){
   const mio = ++giro;
-  clearTimeout(comeT);
   let key = (location.hash||"#clienti").slice(1);
   document.body.classList.toggle("stampa-oggi", key==="oggi");
   document.body.classList.remove("largo");
@@ -1764,6 +1915,7 @@ async function route(){
       OGGI = D.indice.oggi || OGGI;
       $("#data-oggi").textContent = dataLunga(OGGI);
       if(key!=="automazioni") caricaAutomazioni();  // per il segno sulla voce Automazioni
+      await caricaAzioni();  // modifiche fatte da qui e non ancora applicate dal Mac
       if(mio!==giro) return;
     }
     if(key.startsWith("c/")){
@@ -1789,7 +1941,8 @@ async function route(){
     else if(key==="posta"){ segnaTab("posta"); monta(viewVuota("Posta","Lavoro","Il report della posta arriva qui con la tappa 5. Per ora resta sulla Torre del Mac.")); redraw = null; }
     else if(key==="automazioni"){ segnaTab("automazioni"); if(D.aut===undefined) await caricaAutomazioni(); if(mio!==giro) return;
       AUT_NUOVI = new Set(giriNuovi().map(g=>g.a+"|"+g.q)); monta(viewAutomazioni()); redraw = initAutomazioni(); }
-    else if(key==="come-funziona"){ segnaTab("come-funziona"); monta(viewCome()); redraw = initCome(); }
+    else if(key==="come-funziona"){ location.replace("#guida"); return; }  // indirizzo di prima del 2026-12-10
+    else if(key==="guida"){ segnaTab("guida"); monta(viewGuida()); redraw = initGuida(); }
     else { segnaTab("clienti"); monta(viewClienti()); redraw = null; const d = await initClienti(); if(mio===giro) redraw = d; }
     window.scrollTo(0,0);
   } catch(err){
