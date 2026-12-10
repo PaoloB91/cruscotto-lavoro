@@ -64,8 +64,9 @@ nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs a{flex:none;text-decoration:none;color:var(--ink-2);font-size:15px;font-weight:500;padding:8px 10px 10px;border-bottom:2px solid transparent}
 nav.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
 @media (max-width:640px){nav.tabs{gap:0;justify-content:space-between}nav.tabs a{font-size:14px;padding:8px 5px 10px}}
-/* Telefono: sei voci nella barra, quelle di due parole vanno a capo */
-@media (max-width:480px){nav.tabs{gap:7px}nav.tabs a{font-size:13px;padding:7px 0 9px;flex:0 1 auto;min-width:0;white-space:normal;text-align:center;line-height:1.15;display:flex;align-items:center;justify-content:center}}
+/* Telefono: sei voci nella barra; quelle di due parole o con il trattino facoltativo (&shy;) vanno a capo,
+   ognuna largo quanto la sua parola più lunga, così nessuna si schiaccia */
+@media (max-width:480px){nav.tabs{gap:7px}nav.tabs a{font-size:13px;padding:7px 0 9px;flex:none;width:min-content;white-space:normal;text-align:center;line-height:1.15;display:flex;align-items:center;justify-content:center}}
 
 main{max-width:820px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .view{display:flex;flex-direction:column;gap:16px}
@@ -464,6 +465,37 @@ button.kp-tit{cursor:pointer}
 .mese-h:first-child{margin-top:0}
 .chip .nn{font-size:12px;opacity:.65;margin-left:4px}
 .stato-dati{font-size:13px;color:var(--ink-3)}
+
+/* To-do di lavoro: filtri e priorità (modello dell'8/12/2026) */
+.filtri{display:flex;flex-direction:column;gap:8px;padding:12px 16px}
+.fgr{display:flex;gap:10px;align-items:baseline;min-width:0}
+.fl{flex:none;width:96px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);font-weight:600}
+.fgr .chips{margin:0;min-width:0}
+@media (max-width:640px){.fgr{flex-direction:column;gap:4px}.fl{width:auto}.fgr .chips{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px;scrollbar-width:none}.fgr .chip{flex:none}}
+.ftogli{align-self:flex-start;background:none;border:0;color:var(--accent);font:inherit;font-size:14px;padding:2px 0;cursor:pointer}
+.ti-p{font-family:var(--f-mono);font-size:11.5px;font-weight:600;border-radius:4px;padding:1px 6px;background:var(--sunk);color:var(--ink-2)}
+.ti-p.p1{background:var(--accent-soft);color:var(--accent)}
+.ti-f{font-size:13px;color:var(--ink-3);min-width:0;overflow-wrap:anywhere}
+.ti.np .ti-t{color:var(--ink-3)}
+.tdm{font-size:13.5px;color:var(--ink-2);margin-top:3px}
+.tdm b{font-weight:600;color:var(--ink)}
+.blk{list-style:none;margin:0;padding:0}
+.blk a{display:grid;gap:2px;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.blk li:last-child a{border-bottom:0}
+.blk .n{font-weight:600;font-size:16.5px}
+.blk .c{font-size:14px;color:var(--ink-2)}
+.blk .nt{font-size:14px;color:var(--ink-3)}
+.avviso{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:8px}
+.steps .cl{font-weight:600}
+.cli-h a{color:inherit;text-decoration:none}
+.sh-sec h5{margin:0 0 .8cqw;font-size:2.35cqw;text-transform:uppercase;letter-spacing:.06em;color:#111;border-bottom:.15cqw solid #bbb;padding-bottom:.5cqw;display:flex;justify-content:space-between}
+.sh-sec h5 span{font-weight:400;color:#777;text-transform:none;letter-spacing:0}
+.sh-sec ul{list-style:none;margin:0;padding:0}
+.sh-sec li{font-size:2.15cqw;line-height:1.35;display:grid;grid-template-columns:2.4cqw 1fr auto;gap:0 1cqw;padding:.45cqw 0}
+.sh-sec li::before{content:"";width:1.7cqw;height:1.7cqw;border:.2cqw solid #333;border-radius:.3cqw;margin-top:.25cqw}
+.sh-sec li em{font-style:normal;font-family:var(--f-mono);font-size:1.8cqw;color:#666;white-space:nowrap}
+.sh-sec li small{grid-column:2/-1;font-size:1.8cqw;color:#666}
+.sh-ia li::before{border-radius:50%;border-color:#999}
 @media print{
   @page{size:A4;margin:12mm}
   body.stampa-oggi{background:#fff}
@@ -484,7 +516,8 @@ button.kp-tit{cursor:pointer}
       <a href="#clienti" data-tab="clienti">Clienti</a>
       <a href="#oggi" data-tab="oggi">Oggi</a>
       <a href="#posta" data-tab="posta">Posta</a>
-      <a href="#automazioni" data-tab="automazioni">Automazioni</a>
+      <a href="#automazioni" data-tab="automazioni">Automa&shy;zioni</a>
+      <a href="#ottimizzazione" data-tab="ottimizzazione">Ottimiz&shy;zazione</a>
       <a href="#come-funziona" data-tab="come-funziona">Come funziona</a>
     </nav>
   </div>
@@ -750,25 +783,41 @@ function viewChiave(motivo){
   </section></div>`;
 }
 
+/* Riga di lavoro del cliente: voci in priorità 1, scadenze entro 7 giorni, blocchi di lavoro. */
+const giorniFa = d=>{ const n = Math.round((new Date(OGGI+"T12:00:00")-new Date(d+"T12:00:00"))/864e5); return n<=0?"oggi":n===1?"ieri":n+" giorni fa"; };
+function rigaLavoro(c){
+  const pz = [];
+  if(c.p1) pz.push(`priorità 1: <b>${c.p1}</b>`);
+  if(c.scad7) pz.push(`${c.scad7} ${c.scad7===1?"scadenza":"scadenze"} entro 7 giorni`);
+  if(c.passi || c.attesa){
+    if(c.blocco_saltato && (!c.blocco_fatto || c.blocco_saltato>c.blocco_fatto)) pz.push(`blocco saltato il ${dm(c.blocco_saltato)}`);
+    else pz.push(c.blocco_fatto ? `ultimo blocco ${giorniFa(c.blocco_fatto)}` : "nessun blocco fatto");
+  }
+  if(c.blocco_prossimo) pz.push(`prossimo blocco ${c.blocco_prossimo===OGGI?"oggi":dm(c.blocco_prossimo)}`);
+  return pz.length ? `<div class="tdm">${pz.join(" · ")}</div>` : "";
+}
+function rigaCliente(c){
+  if(c.stato==="in-arrivo") return `<li><div class="client off"><div class="name">${esc(c.nome)}</div><span class="soon">in arrivo</span></div></li>`;
+  const att = c.attesa?`<span class="attn">${c.attesa} in attesa</span>`:"", inArr = !c.risultati && c.gruppo!=="interni";
+  return `<li><a class="client" href="#c/${c.id}">
+    <div><div class="name">${esc(c.nome)}${att}</div><div class="meta" id="meta-${c.id}">${inArr?"Risultati in arrivo":""}</div>${rigaLavoro(c)}</div>
+    <div id="val-${c.id}">${inArr?`<span class="soon">in arrivo</span>`:""}</div>
+    <div class="spark" id="sp-${c.id}"></div></a></li>`;
+}
 function viewClienti(){
-  const I = D.indice;
+  const I = D.indice, interni = I.clienti.filter(c=>c.gruppo==="interni");
   return `<div class="view">
   <div><h1>Clienti</h1></div>
   <section class="box">
-    <ul class="clients">${I.clienti.map(c=>{
-      if(c.stato==="in-arrivo") return `<li><div class="client off"><div class="name">${esc(c.nome)}</div><span class="soon">in arrivo</span></div></li>`;
-      const att = c.attesa?`<span class="attn">${c.attesa} in attesa</span>`:"";
-      return `<li><a class="client" href="#c/${c.id}">
-        <div><div class="name">${esc(c.nome)}${att}</div><div class="meta" id="meta-${c.id}">${c.risultati?"":"Risultati in arrivo"}</div></div>
-        <div id="val-${c.id}">${c.risultati?"":`<span class="soon">in arrivo</span>`}</div>
-        <div class="spark" id="sp-${c.id}"></div></a></li>`;
-    }).join("")}</ul>  </section>
+    <ul class="clients">${I.clienti.filter(c=>!c.gruppo).map(rigaCliente).join("")}</ul>  </section>
+  ${interni.length?`<section class="box"><h2>Interni</h2><ul class="clients">${interni.map(rigaCliente).join("")}</ul></section>`:""}
   </div>`;
 }
 async function initClienti(){
   const draw = ()=>{
     D.indice.clienti.filter(c=>c.risultati && c.kpi && D.risultati[c.id]).forEach(c=>{
       const {mesi, vals} = serieKpi(c.id, c.kpi), i = ultimoChiuso(mesi);
+      if(!mesi.length) return;  // file dei risultati vuoto: niente numero, il resto della pagina va
       const v = vals[i], p = vals[i-1];
       $(`#meta-${c.id}`).textContent = `${c.kpi.nome}, ${nomeMese(mesi[i]).toLowerCase()}`;
       let tr = "";
@@ -824,13 +873,15 @@ function pannelloRisultati(c){
     <div id="kp-body"><div class="ph">Carico...</div></div>  </section>
   </div>`;
 }
-/* Le 5 voci da fare con la scadenza più vicina: le scadute in cima, quelle senza data in fondo. */
+/* Fino a 5 voci: prima le scadenze (scadute in cima), poi le priorità 1 senza data già fattibili. */
 function scadenzeHTML(c){
   const passi = c.passi||[];
-  const prime = [...passi].sort((a,b)=>(a.s||"9999").localeCompare(b.s||"9999")).slice(0,5);
+  const conData = passi.filter(v=>v.s).sort((a,b)=>a.s.localeCompare(b.s));
+  const p1 = passi.filter(v=>!v.s && v.p===1 && !(v.np && v.np>OGGI));
+  const prime = [...conData, ...p1].slice(0,5);
   return `<section class="box">
-    <div class="sec-h" style="margin-bottom:8px"><h2 style="margin:0">Prossime scadenze</h2><span class="stato-dati">${prime.length<passi.length?`${prime.length} di ${passi.length}`:passi.length}</span></div>
-    ${prime.length ? `<ul class="scad">${prime.map(v=>`<li><span class="t">${esc(separa(v.t, c.nome).t)}</span>${quando(v.s)||`<span class="qd">senza data</span>`}</li>`).join("")}</ul>` : `<div class="ph">Niente da fare.</div>`}
+    <div class="sec-h" style="margin-bottom:8px"><h2 style="margin:0">Scadenze e priorità 1</h2><span class="stato-dati">${prime.length<passi.length?`${prime.length} di ${passi.length}`:passi.length}</span></div>
+    ${prime.length ? `<ul class="scad">${prime.map(v=>`<li><span class="t">${esc(separa(v.t, c.nome).t)}</span>${quando(v.s)||`<span class="qd">priorità 1</span>`}</li>`).join("")}</ul>` : `<div class="ph">${passi.length?"Nessuna scadenza e nessuna priorità 1.":"Niente da fare."}</div>`}
     <a class="tutti" href="#c/${c.id}/todo">Tutti i to-do e le attese &rsaquo;</a>
   </section>`;
 }
@@ -1132,8 +1183,12 @@ function variazioniCampagna(righe, camp){
    il testo si ferma a poche righe e si apre toccandolo. Il testo della voce non si riscrive. */
 function separa(t, nome){
   const m = String(t||"").match(/^([^:]{2,45}):\s*([\s\S]+)$/);
-  if(m && m[1].toLowerCase().startsWith(nome.toLowerCase())){
-    const tag = m[1].slice(nome.length).replace(/^[\s,-]+/,"").trim();
+  /* il nome intero ("Alta Infissi Meta: ...") o la sua prima parola ("Sturge: ...", "Naruto Meta Ads: ...") */
+  const primo = nome.split(/[\s-]+/)[0];
+  const pref = !m ? "" : m[1].toLowerCase().startsWith(nome.toLowerCase()) ? nome
+    : primo.length>=4 && new RegExp("^"+primo.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(\\s|$)","i").test(m[1]) ? primo : "";
+  if(pref){
+    const tag = m[1].slice(pref.length).replace(/^[\s,-]+/,"").trim();
     return {tag, t:m[2].charAt(0).toUpperCase()+m[2].slice(1)};
   }
   return {tag:"", t:String(t||"")};
@@ -1144,23 +1199,56 @@ function quando(s){
   if(s===OGGI) return `<span class="qd oggi">oggi</span>`;
   return `<span class="qd">${dm(s)}</span>`;
 }
-function voceTodo(v, nome, att){
-  const {tag, t} = separa(v.t, nome), lt = !att && late(v.s);
-  const etich = `${tag?`<span class="ti-tag">${esc(tag)}</span>`:""}${v.dc?`<span class="tag dc">da confermare</span>`:""}`;
-  const aspetta = att && v.a ? `<div class="ti-a">aspetta <b>${esc(v.a)}</b>${v.dal?` · ${giorni(v.dal)}`:""}</div>` : "";
-  const data = att ? "" : quando(v.s);
-  return `<li class="ti${lt?" late":""}" data-apri tabindex="0"><div class="ti-t">${esc(t)}</div>${data}${etich||aspetta?`<div class="ti-sub">${etich}${aspetta}</div>`:""}</li>`;
+/* Modello dei to-do di lavoro (8/12/2026): priorità 1/2/3, data solo se vera, filtri per piattaforma,
+   campagna e ambito. Nomi di piattaforme e ambiti dalla tassonomia nell'indice. Il filtro sta
+   nell'indirizzo (#c/<cliente>/todo?pf=..&camp=..&at=..), così un blocco di lavoro apre l'elenco già filtrato. */
+const TASS = k=>((D.indice&&D.indice.tassonomia)||{})[k]||[];
+const nomeTass = (k,id)=>(TASS(k).find(x=>x.id===id)||{}).nome || id;
+const PF_CORTO = {"google-ads":"Google","meta-ads":"Meta"};
+const campagneVoce = v=>v.camp ? String(v.camp).split(/,\s+/).map(s=>s.trim()).filter(Boolean) : [];
+const SENZA_FILTRO = {pf:"", camp:"", at:""};
+let FILTRO = {...SENZA_FILTRO};
+function leggiFiltro(q){ const p = new URLSearchParams(q||""); return {pf:p.get("pf")||"", camp:p.get("camp")||"", at:p.get("at")||""}; }
+function filtroQS(f){ const p = new URLSearchParams(); Object.entries(f).forEach(([k,v])=>{ if(v) p.set(k,v); }); const s = p.toString(); return s?"?"+s:""; }
+const haValore = (v,k,val)=>k==="pf"?(v.pf||[]).includes(val):k==="camp"?campagneVoce(v).includes(val):v.at===val;
+const passaFiltro = (v,f)=>Object.keys(SENZA_FILTRO).every(k=>!f[k] || haValore(v,k,f[k]));
+function filtriHTML(tutte, f){
+  const valori = {
+    pf: TASS("piattaforme").map(x=>x.id).filter(id=>tutte.some(v=>haValore(v,"pf",id))),
+    camp: [...new Set(tutte.flatMap(campagneVoce))].sort((a,b)=>a.localeCompare(b,"it")),
+    at: TASS("attivita").map(x=>x.id).filter(id=>tutte.some(v=>haValore(v,"at",id))),
+  };
+  const nome = (k,val)=>k==="pf"?nomeTass("piattaforme",val):k==="at"?nomeTass("attivita",val):val;
+  const gruppo = (k, et)=>valori[k].length ? `<div class="fgr"><span class="fl">${et}</span><div class="chips" role="group" aria-label="${et}">${valori[k].map(val=>`<button class="chip" data-f="${k}" data-v="${esc(val)}" aria-pressed="${f[k]===val}">${esc(nome(k,val))}<span class="nn">${tutte.filter(v=>haValore(v,k,val)).length}</span></button>`).join("")}</div></div>` : "";
+  const h = gruppo("pf","Piattaforma")+gruppo("camp","Campagna")+gruppo("at","Ambito");
+  return h ? `<section class="box filtri">${h}${f.pf||f.camp||f.at?`<button class="ftogli" data-ftogli>Togli i filtri</button>`:""}</section>` : "";
 }
+function voceTodo(v, nome, att, gruppo){
+  const {tag, t} = separa(v.t, nome), lt = !att && late(v.s), np = !att && !v.s && v.np && v.np>OGGI;
+  const filt = [v.at?nomeTass("attivita",v.at):"", ...(v.pf||[]).map(x=>PF_CORTO[x]||x), ...campagneVoce(v)].filter(Boolean);
+  const pr = gruppo==="Con scadenza" || att ? `<span class="ti-p${v.p===1?" p1":""}">P${v.p||2}</span>` : "";
+  const etich = `${tag?`<span class="ti-tag">${esc(tag)}</span>`:""}${pr}${v.nv?`<span class="tag dc">nuova</span>`:""}${v.dc?`<span class="tag dc">da confermare</span>`:""}${filt.length?`<span class="ti-f">${esc(filt.join(" · "))}</span>`:""}`;
+  const aspetta = att && v.a ? `<div class="ti-a">aspetta <b>${esc(v.a)}</b>${v.dal?` · ${giorni(v.dal)}`:""}</div>` : "";
+  const data = att ? "" : np ? `<span class="qd">dal ${dm(v.np)}</span>` : quando(v.s);
+  return `<li class="ti${lt?" late":""}${np?" np":""}" data-apri tabindex="0"><div class="ti-t">${esc(t)}</div>${data}${etich||aspetta?`<div class="ti-sub">${etich}${aspetta}</div>`:""}</li>`;
+}
+/* Da fare: Con scadenza (dalla più vicina) → Priorità 1 → 2 → 3; i "non prima del" in fondo al loro gruppo, in grigio. */
 function listaTodo(list, nome, att){
   if(!list.length) return `<div class="ph">${att?"Niente in attesa.":"Niente da fare."}</div>`;
-  const ul = l=>`<ul class="tl">${l.map(v=>voceTodo(v,nome,att)).join("")}</ul>`;
+  const ul = (l,k)=>`<ul class="tl">${l.map(v=>voceTodo(v,nome,att,k)).join("")}</ul>`;
   if(att) return ul(list);
-  const g = {"Scadute":[], "Entro 7 giorni":[], "Più avanti":[], "Senza data":[]}, fra7 = piuGiorni(OGGI,7);
-  list.forEach(v=>g[!v.s?"Senza data":v.s<OGGI?"Scadute":v.s<=fra7?"Entro 7 giorni":"Più avanti"].push(v));
-  return Object.entries(g).filter(([,l])=>l.length).map(([k,l])=>`<div class="grp-h${k==="Scadute"?" late":""}">${k}<span>${l.length}</span></div>${ul(l)}`).join("");
+  const g = [["Con scadenza",[]],["Priorità 1",[]],["Priorità 2",[]],["Priorità 3",[]]];
+  list.forEach(v=>g[v.s ? 0 : ([1,2,3].includes(v.p) ? v.p : 2)][1].push(v));
+  g[0][1].sort((a,b)=>a.s.localeCompare(b.s));
+  const dopo = v=>v.np && v.np>OGGI ? v.np : "";
+  g.slice(1).forEach(([,l])=>l.sort((a,b)=>dopo(a).localeCompare(dopo(b))));
+  return g.filter(([,l])=>l.length).map(([k,l])=>`<div class="grp-h">${k}<span>${l.length}</span></div>${ul(l,k)}`).join("");
 }
 function pannelloTodo(c){
-  const passi = c.passi||[], att = c.attesa||[];
+  return `${filtriHTML([...(c.passi||[]), ...(c.attesa||[])], FILTRO)}<div id="todo-body">${corpoTodo(c)}</div>`;
+}
+function corpoTodo(c){
+  const passi = (c.passi||[]).filter(v=>passaFiltro(v,FILTRO)), att = (c.attesa||[]).filter(v=>passaFiltro(v,FILTRO));
   return `<div class="duo pari">
   <section class="box">
     <div class="sec-h" style="margin-bottom:12px"><h2 style="margin:0">Da fare</h2><span class="stato-dati">${passi.length}</span></div>
@@ -1170,6 +1258,15 @@ function pannelloTodo(c){
     <div class="sec-h" style="margin-bottom:12px"><h2 style="margin:0">In attesa</h2><span class="stato-dati">${att.length}</span></div>
     ${listaTodo(att, c.nome, true)}
   </section>
+  </div>`;
+}
+
+/* Pagina della barra in alto per i clienti con gruppo: barra (Ottimizzazione lavoro): solo i to-do. */
+const ID_OTTIMIZZAZIONE = "ottimizzazione-lavoro";
+function viewOttimizzazione(c){
+  return `<div class="view">
+  <div><h1>${esc(c.nome)}</h1>${c.sotto?`<div class="sub">${esc(c.sotto)}</div>`:""}</div>
+  ${pannelloTodo(c)}
   </div>`;
 }
 
@@ -1262,16 +1359,35 @@ function initCliente(c, tab){
     });
     return null;
   }
-  if(tab==="todo"){
+  if(tab==="todo") return initTodo(c, `#c/${c.id}/todo`);
+  if(tab==="rinnovo"){ initPunti(c, PUNTI.rn); return null; }
+  if(tab!=="risultati") return null;
+  return initRisultati(c);
+}
+/* Elenco dei to-do con i filtri: scheda To-do del cliente e pagina Ottimizzazione della barra in alto.
+   base = indirizzo della pagina, a cui si aggiunge il filtro. */
+function initTodo(c, base){
+  const root = $("#app");
+  {
     const apri = el=>el.classList.toggle("open");
+    const ridisegna = ()=>{
+      history.replaceState(null, "", `${base}${filtroQS(FILTRO)}`);
+      const f = root.querySelector(".filtri"), nuovo = filtriHTML([...(c.passi||[]), ...(c.attesa||[])], FILTRO);
+      if(f) f.outerHTML = nuovo;
+      $("#todo-body").innerHTML = corpoTodo(c);
+    };
     root.addEventListener("click", e=>{
+      const ch = e.target.closest("[data-f]");
+      if(ch){ const k = ch.dataset.f, val = ch.dataset.v; FILTRO = {...FILTRO, [k]: FILTRO[k]===val ? "" : val}; ridisegna(); return; }
+      if(e.target.closest("[data-ftogli]")){ FILTRO = {...SENZA_FILTRO}; ridisegna(); return; }
       const v = e.target.closest("[data-apri]"); if(v) apri(v);
     });
     root.addEventListener("keydown", e=>{ const v = e.target.closest?.("[data-apri]"); if(v && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); apri(v); } });
     return null;
   }
-  if(tab==="rinnovo"){ initPunti(c, PUNTI.rn); return null; }
-  if(tab!=="risultati") return null;
+}
+function initRisultati(c){
+  const root = $("#app");
   initKeyPoints(c);
   const kpi = (c.scheda||{}).kpi||[];
   if(!(c.risultati && kpi.length)) return null;
@@ -1315,30 +1431,58 @@ function initCliente(c, tab){
 }
 
 /* ---------- Oggi: elenco e foglio A4 dalle stesse voci ---------- */
-function listaOggiHTML(bl){
-  if(!bl.length) return `<div class="ph">Niente per oggi.</div>`;
-  return bl.map(b=>`<div class="cli-blk"><div class="cli-h">${esc(b.nome)}<span>${b.voci.length}</span></div><ul class="steps">${b.voci.map(v=>`<li><span class="tx">${esc(v.t)}${v.dc?' <span class="tag dc">da confermare</span>':""}</span>${dueHTML(v.s)}</li>`).join("")}</ul></div>`).join("");
+/* Oggi (modello dell'8/12/2026): 1. blocchi di lavoro di oggi, messi in agenda da Paolo; 2. scadenze di oggi
+   e scadute, per cliente; 3. In arrivo, scadenze dei 7 giorni dopo. Le microattività senza data restano
+   nell'elenco del cliente: un blocco lo apre già filtrato. */
+const testoBreve = (t, nome)=>separa(t, nome).t;
+function nomeBlocco(b){
+  const f = [...(b.pf||[]).map(x=>nomeTass("piattaforme",x)), b.at?nomeTass("attivita",b.at):""].filter(Boolean);
+  return f.length ? `${b.nome} · ${f.join(", ")}` : b.nome;
 }
-function foglioHTML(bl){
-  const n = bl.reduce((a,b)=>a+b.voci.length,0);
+const linkBlocco = b=>`#c/${b.cliente}/todo${filtroQS({pf:(b.pf||[]).length===1?b.pf[0]:"", camp:"", at:b.at||""})}`;
+function contiBlocco(b){
+  const p = [`priorità 1: ${b.p1||0} ${b.p1===1?"voce":"voci"}`];
+  if(b.scad7) p.push(`${b.scad7} ${b.scad7===1?"scadenza":"scadenze"} entro 7 giorni`);
+  return p.join(" · ");
+}
+function blocchiOggiHTML(bl){
+  if(!bl.length) return `<div class="ph">Nessun blocco di lavoro in agenda oggi.</div>`;
+  return `${bl.length>3?`<div class="avviso">${bl.length} blocchi oggi: più di 3.</div>`:""}<ul class="blk">${bl.map(b=>`<li><a href="${linkBlocco(b)}"><span class="n">${esc(nomeBlocco(b))}</span><span class="c">${contiBlocco(b)}</span>${b.nota?`<span class="nt">${esc(b.nota)}</span>`:""}</a></li>`).join("")}</ul>`;
+}
+function listaOggiHTML(sc){
+  if(!sc.length) return `<div class="ph">Nessuna scadenza oggi.</div>`;
+  // Clienti fuori dall'elenco (es. Saccani Viaggi): il nome resta senza link, non hanno una scheda.
+  const inElenco = id=>D.indice.clienti.some(c=>c.id===id);
+  return sc.map(b=>`<div class="cli-blk"><div class="cli-h">${inElenco(b.cliente)?`<a href="#c/${b.cliente}/todo">${esc(b.nome)}</a>`:`<b>${esc(b.nome)}</b>`}<span>${b.voci.length}</span></div><ul class="steps">${b.voci.map(v=>`<li><span class="tx">${esc(testoBreve(v.t, b.nome))}${v.dc?' <span class="tag dc">da confermare</span>':""}</span>${dueHTML(v.s)}</li>`).join("")}</ul></div>`).join("");
+}
+function inArrivoHTML(ia){
+  if(!ia.length) return `<div class="ph">Nessuna scadenza nei prossimi 7 giorni.</div>`;
+  return `<ul class="steps">${ia.map(v=>`<li><span class="tx"><span class="cl">${esc(v.nome)}</span> ${esc(testoBreve(v.t, v.nome))}</span>${dueHTML(v.s)}</li>`).join("")}</ul>`;
+}
+function foglioHTML(bl, sc, ia){
+  const n = sc.reduce((a,b)=>a+b.voci.length,0);
   const L = v=>`<li><span>${esc(v.t)}</span><em class="${late(v.s)?"late":""}">${(late(v.s)?"scad. ":"")+dm(v.s)}</em></li>`;
   const att = D.indice.clienti.filter(c=>c.attesa).map(c=>`<span>${esc(c.nome)} <b class="num">${c.attesa}</b></span>`).join("");
   const t = dataLunga(OGGI);
   return `<div class="sheet-in">
-    <div class="sh-head"><b>${t.charAt(0).toUpperCase()+t.slice(1)}</b><span>Lavoro ${n}</span></div>
-    <div class="sh-cols">${bl.map(b=>`<div class="sh-blk"><h4>${esc(b.nome)}<span>${b.voci.length}</span></h4><ul>${b.voci.map(L).join("")}</ul></div>`).join("")}</div>
+    <div class="sh-head"><b>${t.charAt(0).toUpperCase()+t.slice(1)}</b><span>Blocchi ${bl.length} · Scadenze ${n}</span></div>
+    ${bl.length?`<div class="sh-sec"><h5>Blocchi di lavoro<span>${bl.length}</span></h5><ul>${bl.map(b=>`<li><span>${esc(nomeBlocco(b))}</span><em>${contiBlocco(b)}</em>${b.nota?`<small>${esc(b.nota)}</small>`:""}</li>`).join("")}</ul></div>`:""}
+    ${sc.length?`<div class="sh-cols">${sc.map(b=>`<div class="sh-blk"><h4>${esc(b.nome)}<span>${b.voci.length}</span></h4><ul>${b.voci.map(L).join("")}</ul></div>`).join("")}</div>`:""}
+    ${ia.length?`<div class="sh-sec sh-ia"><h5>In arrivo<span>${ia.length}</span></h5><ul>${ia.map(v=>`<li><span><b>${esc(v.nome)}</b> ${esc(testoBreve(v.t, v.nome))}</span><em>${dm(v.s)}</em></li>`).join("")}</ul></div>`:""}
     <div class="sh-att"><span class="k">In attesa</span>${att||"<span>nessuna</span>"}</div>
-    <div class="sh-foot"><span>Ordinato per cliente, scadenza dentro il blocco</span><span>Cruscotto PS Company</span></div>
+    <div class="sh-foot"><span>Blocchi, poi scadenze per cliente, poi i prossimi 7 giorni</span><span>Cruscotto PS Company</span></div>
   </div>`;
 }
 function viewOggi(){
-  const bl = D.indice.blocchi_oggi||[];
+  const I = D.indice, bl = (I.agenda||[]).filter(b=>b.giorno===OGGI);
+  const sc = I.scadenze_oggi||I.blocchi_oggi||[], ia = I.in_arrivo||[];
   return `<div class="view">
-  <div class="sec-h"><div><h1>Oggi</h1><div class="sub">To-do di lavoro con scadenza fino a oggi</div></div><button class="sbtn btn-print" data-stampa>Stampa</button></div>
-  <section class="box">
-    ${listaOggiHTML(bl)}  </section>
+  <div class="sec-h"><div><h1>Oggi</h1><div class="sub">Blocchi di lavoro e scadenze vere</div></div><button class="sbtn btn-print" data-stampa>Stampa</button></div>
+  <section class="box"><h2>Blocchi di lavoro</h2>${blocchiOggiHTML(bl)}</section>
+  <section class="box"><h2>Scadenze di oggi e scadute</h2>${listaOggiHTML(sc)}</section>
+  <section class="box"><h2>In arrivo, prossimi 7 giorni</h2>${inArrivoHTML(ia)}</section>
   <div class="lab">La stampa, A4</div>
-  <div class="sheet-wrap"><div class="sheet" id="sheet">${foglioHTML(bl)}</div></div>
+  <div class="sheet-wrap"><div class="sheet" id="sheet">${foglioHTML(bl, sc, ia)}</div></div>
   </div>`;
 }
 function initOggi(){
@@ -1623,14 +1767,24 @@ async function route(){
       if(mio!==giro) return;
     }
     if(key.startsWith("c/")){
-      let [id, tab] = key.slice(2).split("/");
+      const [percorso, q] = key.split("?");
+      let [id, tab] = percorso.slice(2).split("/");
+      if(id===ID_OTTIMIZZAZIONE){ location.replace(`#ottimizzazione${q?"?"+q:""}`); return; }
       if(!CTABS.some(t=>t[0]===tab)) tab = "risultati";
+      FILTRO = tab==="todo" ? leggiFiltro(q) : {...SENZA_FILTRO};
       segnaTab("clienti");
       document.body.classList.add("largo");
       const c = await caricaCliente(id);
       if(mio!==giro) return;
       if(!c){ location.hash = "#clienti"; return; }
       monta(viewCliente(c, tab)); redraw = initCliente(c, tab);
+    } else if(key.split("?")[0]==="ottimizzazione"){
+      FILTRO = leggiFiltro(key.split("?")[1]);
+      segnaTab("ottimizzazione");
+      const c = await caricaCliente(ID_OTTIMIZZAZIONE);
+      if(mio!==giro) return;
+      if(!c){ monta(viewVuota("Ottimizzazione lavoro","","Nessun dato ancora.")); redraw = null; }
+      else { monta(viewOttimizzazione(c)); redraw = initTodo(c, "#ottimizzazione"); }
     } else if(key==="oggi"){ segnaTab("oggi"); monta(viewOggi()); redraw = initOggi(); }
     else if(key==="posta"){ segnaTab("posta"); monta(viewVuota("Posta","Lavoro","Il report della posta arriva qui con la tappa 5. Per ora resta sulla Torre del Mac.")); redraw = null; }
     else if(key==="automazioni"){ segnaTab("automazioni"); if(D.aut===undefined) await caricaAutomazioni(); if(mio!==giro) return;
