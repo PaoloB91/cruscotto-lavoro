@@ -64,9 +64,10 @@ nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs a{flex:none;text-decoration:none;color:var(--ink-2);font-size:15px;font-weight:500;padding:8px 10px 10px;border-bottom:2px solid transparent}
 nav.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
 @media (max-width:640px){nav.tabs{gap:0;justify-content:space-between}nav.tabs a{font-size:14px;padding:8px 5px 10px}}
-/* Telefono: sei voci nella barra; quelle di due parole o con il trattino facoltativo (&shy;) vanno a capo,
-   ognuna largo quanto la sua parola più lunga, così nessuna si schiaccia */
-@media (max-width:480px){nav.tabs{gap:7px}nav.tabs a{font-size:13px;padding:7px 0 9px;flex:none;width:min-content;white-space:normal;text-align:center;line-height:1.15;display:flex;align-items:center;justify-content:center}}
+/* Telefono: otto voci nella barra (Dario dal 2026-12-11); quelle di più parole o con il trattino facoltativo (&shy;)
+   vanno a capo, ognuna largo quanto la sua parola più lunga, così nessuna si schiaccia. Spazio minimo 2px e testo
+   a 12px (erano 4px e 13px con sette voci): su un telefono di 375px stanno tutte; sotto, la barra scorre di lato */
+@media (max-width:480px){nav.tabs{gap:2px}nav.tabs a{font-size:12px;padding:7px 0 9px;flex:none;width:min-content;white-space:normal;text-align:center;line-height:1.15;display:flex;align-items:center;justify-content:center}}
 
 main{max-width:820px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .view{display:flex;flex-direction:column;gap:16px}
@@ -224,6 +225,55 @@ details.box .in{padding:0 16px 16px}
 .aut-tipi .seg{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .aut-tipi .seg.ko{background:var(--bad)}
 .aut-sotto{font-size:14px;color:var(--ink-3);margin:-6px 0 12px}
+/* Formazione e Test (dal 2026-12-10): titolo sempre visibile, descrizione sotto */
+.ftl{list-style:none;margin:0;padding:0}
+.ftl li{padding:12px 0;border-bottom:1px solid var(--line)}
+.ftl li:last-child{border-bottom:0}
+.ftl .t{font-size:15.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.ftl .d{margin-top:4px;font-size:15px;color:var(--ink-2);line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.ftl .s{margin-top:6px;font-size:13px;color:var(--ink-3)}
+.ftl li.fatto .t{color:var(--ink-3);text-decoration:line-through}
+.ft-f{margin-bottom:6px}
+/* Dario (dal 2026-12-11): Task, Formazione Google Ads, Report */
+.dr-tipi{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dr-g{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:600;margin:14px 0 2px}
+.dr-g:first-child{margin-top:0}
+.dr-g.late{color:var(--bad)}
+.drl{list-style:none;margin:0;padding:0}
+.drl>li{padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.drl>li:last-child{border-bottom:0}
+.drl .t{font-size:15.5px;font-weight:600;overflow-wrap:anywhere}
+.drl .s{font-size:13.5px;color:var(--ink-3);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.drl .s .late{color:var(--bad);font-weight:600}
+.drl .n{display:none;margin-top:6px;font-size:15px;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere}
+.drl .az{display:none;margin-top:10px;gap:6px;flex-wrap:wrap;align-items:center}
+.drl li.open .n,.drl li.open .az{display:flex}
+.drl li.open .n{display:block}
+.drl .az input[type=date]{font:inherit;font-size:14.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.drl li.fatto .t{color:var(--ink-3)}
+.dr-form{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.dr-form input,.dr-form select,.dr-form textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%;min-width:0}
+.dr-form textarea{min-height:70px;resize:vertical}
+.dr-form .riga{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.dr-form .riga label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--ink-2)}
+.dr-form .btns{margin-top:2px}
+.dr-lzt{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dr-lz .dt{display:none;margin-top:6px;cursor:auto}
+.dr-lz li.open .dt{display:block}
+.dr-lz li.open .kp-fr{transform:translateY(3px) rotate(180deg)}
+.dr-lz h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);font-weight:600;margin:12px 0 4px}
+.dr-lz ul{margin:0;padding-left:18px;font-size:15px;line-height:1.45}
+.dr-lz .dt li{margin:3px 0}
+.dr-lz .cp{list-style:none;padding:0}
+.dr-lz .cp li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);margin:0}
+.dr-lz .cp li:last-child{border-bottom:0}
+.dr-lz .cp .sbtn{flex:none;font-size:13px;padding:4px 9px}
+.dr-lz .cp .gia{flex:none;font-size:12.5px;color:var(--ink-3)}
+.dr-tab{width:100%;border-collapse:collapse;font-size:14.5px}
+.dr-tab th,.dr-tab td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dr-tab th:first-child,.dr-tab td:first-child{text-align:left}
+.dr-tab th{font-size:12.5px;color:var(--ink-3);font-weight:600}
+.dr-nota{font-size:13.5px;color:var(--ink-3);margin-top:10px}
 nav.tabs a .seg{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:4px;vertical-align:top;flex:none}
 nav.tabs a .seg.ko{background:var(--bad)}
 
@@ -553,6 +603,8 @@ nav.tabs a.evid{color:var(--accent);font-weight:650}
       <a href="#posta" data-tab="posta">Posta</a>
       <a href="#automazioni" data-tab="automazioni">Automa&shy;zioni</a>
       <a href="#ottimizzazione" data-tab="ottimizzazione">Ottimiz&shy;zazione</a>
+      <a href="#formazione" data-tab="formazione">Formazione e Test</a>
+      <a href="#dario" data-tab="dario">Dario</a>
       <a href="#guida" data-tab="guida" class="evid">Guida</a>
     </nav>
   </div>
@@ -1766,6 +1818,290 @@ function initAutomazioni(){
   return null;
 }
 
+/* ---------- Formazione e Test (dal 2026-12-10, richiesta di Paolo) ----------
+   La sua crescita tecnica: su cosa vuole formarsi e cosa vuole provare. Dati in formazione.json
+   (fonti: Sistema/torre/liste/formazione.json, la stessa lista della Torre, e test.json). Le voci le scrive
+   Claude quando Paolo le detta. I Test si filtrano per piattaforma; il filtro sta nell'indirizzo (#formazione?pf=meta-ads). */
+const PF_TEST = [["meta-ads","Meta"],["google-ads","Google Ads"],["altro","Altro"]];
+let FT_PF = "";
+async function caricaFormazione(){
+  try{ D.ft = await leggi("formazione.json"); }catch(e){ if(e instanceof ErroreChiave) throw e; D.ft = null; }
+}
+function voceFT(v, conPf){
+  const pf = conPf && v.pf ? (PF_TEST.find(x=>x[0]===v.pf)||[,v.pf])[1] : "";
+  const s = [pf, v.fatto ? "fatto" : "", v.dal ? `dal ${dm(v.dal)}` : ""].filter(Boolean).join(" · ");
+  return `<li${v.fatto?' class="fatto"':""}><div class="t">${esc(v.t)}</div>${v.d?`<div class="d">${esc(v.d)}</div>`:""}${s?`<div class="s">${esc(s)}</div>`:""}</li>`;
+}
+function corpoTest(){
+  const tutti = D.ft.test||[], l = FT_PF ? tutti.filter(v=>v.pf===FT_PF) : tutti;
+  const chips = PF_TEST.map(([k,n])=>`<button class="chip" data-ftpf="${k}" aria-pressed="${FT_PF===k}">${n}<span class="nn">${tutti.filter(v=>v.pf===k).length}</span></button>`).join("");
+  const nomePf = (PF_TEST.find(x=>x[0]===FT_PF)||[])[1];
+  return `<div class="fgr ft-f"><span class="fl">Piattaforma</span><div class="chips" role="group" aria-label="Piattaforma">${chips}</div></div>
+    ${l.length ? `<ul class="ftl">${l.map(v=>voceFT(v, !FT_PF)).join("")}</ul>`
+      : `<div class="ph">${FT_PF ? `Nessun test su ${esc(nomePf)}.` : "Nessun test. Si riempie quando li detti a Claude."}</div>`}`;
+}
+function viewFormazione(){
+  if(!D.ft) return viewVuota("Formazione e Test","Su cosa vuoi formarti e cosa vuoi provare","I dati non sono ancora arrivati.");
+  const fo = D.ft.formazione||[];
+  return `<div class="view">
+  <div><h1>Formazione e Test</h1><div class="sub">Su cosa vuoi formarti e cosa vuoi provare</div></div>
+  <section class="box"><h2>Test</h2><div id="ft-test">${corpoTest()}</div></section>
+  <section class="box"><h2>Formazione</h2>${fo.length ? `<ul class="ftl">${fo.map(v=>voceFT(v, false)).join("")}</ul>` : '<div class="ph">Vuota. Si riempie quando la detti a Claude.</div>'}</section>
+  </div>`;
+}
+function initFormazione(){
+  $("#app").addEventListener("click", e=>{
+    const b = e.target.closest("[data-ftpf]"); if(!b) return;
+    FT_PF = FT_PF===b.dataset.ftpf ? "" : b.dataset.ftpf;
+    history.replaceState(null, "", `#formazione${FT_PF?"?pf="+FT_PF:""}`);
+    $("#ft-test").innerHTML = corpoTest();
+  });
+  return null;
+}
+
+/* ---------- Dario (dal 2026-12-11, richiesta di Paolo) ----------
+   Tre schede, indirizzo #dario/task (predefinita), #dario/formazione, #dario/report.
+   - Task: li scrive Paolo da qui, in dario/task.json nell'archivio dati, cifrato, con la stessa chiave di scrittura
+     dei Key Points (scriviPunti). Sostituiscono il foglio Google "Attività in corso Dario". Il Mac non li tocca.
+     Un task: {k, t titolo, n nota, cl cliente, c creato, s scadenza, s0 prima scadenza data, sp [{d giorno, da, a}]
+     spostamenti della scadenza, st "aperto"|"fatto", f giorno in cui è fatto}. Elimina lo toglie dal file.
+   - Formazione: lezioni di Google Ads da dario.json (fonte PS-Company/Organizzazione/formazione-dario/google-ads.yaml,
+     scritta da Claude). Ogni compito si può passare ai task con un tocco.
+   - Report: calcolato qui dai task, nessun file a parte. In tempo = fatto entro la prima scadenza data;
+     rimandato = scadenza spostata più avanti; ritardo = giorni fra la prima scadenza e il giorno in cui è fatto. */
+const DR_REL = "dario/task.json";
+const DR_TABS = [["task","Task"],["formazione","Formazione"],["report","Report"]];
+const DR_PERIODI = [["30","30 giorni"],["90","90 giorni"],["tutto","Tutto"]];
+let DR_TAB = "task", DR_PER = "90", DR_FORM = false;
+const DR_LZ_APERTE = new Set();  // lezioni aperte, così restano aperte dopo un "+ Task"
+async function caricaDario(){
+  try{ D.dr = await leggi("dario.json"); }catch(e){ if(e instanceof ErroreChiave) throw e; D.dr = null; }
+}
+async function caricaTaskDario(){
+  await prendiGh();
+  try{ D.drt = (await leggiPunti(DR_REL)).punti || []; D.drtErr = false; }
+  catch(err){
+    if(err instanceof ErroreGh){ salvaGh(""); ghScaduta = true; try{ D.drt = (await leggiPunti(DR_REL)).punti || []; return; }catch(e){} }
+    if(err instanceof ErroreChiave) throw err;
+    D.drt = []; D.drtErr = true;
+  }
+}
+const ggFra = (a, b)=>Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/86400000);
+/* Il cliente di un task è il nome scritto da Paolo (suggeriti quelli del Cruscotto, ma Dario lavora anche su altri). */
+const nomeCl = v=>{ const c = (D.indice?.clienti||[]).find(x=>x.id===v); return c ? c.nome : (v||""); };
+const rinvii = t=>(t.sp||[]).filter(x=>x.da && x.a && x.a>x.da).length;
+const drScrive = ()=>!CIFRATO || !!leggiGh();
+function drTesta(){
+  return `<div><h1>Dario</h1><div class="sub">Task, formazione Google Ads e report</div></div>
+  <div class="aut-tipi dr-tipi" role="group" aria-label="Schede di Dario">${DR_TABS.map(([k,n])=>`<button data-drtab="${k}" aria-pressed="${DR_TAB===k}">${n}</button>`).join("")}</div>`;
+}
+function viewDario(){
+  const corpo = DR_TAB==="formazione" ? drFormazione() : DR_TAB==="report" ? drReport() : drTask();
+  return `<div class="view">${drTesta()}<div id="dr-corpo" class="view">${corpo}</div></div>`;
+}
+/* --- Task --- */
+function drVoce(t){
+  const r = rinvii(t), late = t.st!=="fatto" && t.s && t.s<OGGI;
+  const s = [];
+  if(t.cl) s.push(`<span>${esc(nomeCl(t.cl))}</span>`);
+  if(t.st==="fatto"){
+    s.push(`<span>fatto ${dm(t.f)}</span>`);
+    if(t.s0){ const d = ggFra(t.s0, t.f); s.push(d>0 ? `<span class="pill p-err">+${d} gg</span>` : `<span class="pill p-ok">in tempo</span>`); }
+  } else {
+    if(t.s) s.push(`<span class="${late?"late":""}">${late?`scaduto il ${dm(t.s)} (${ggFra(t.s,OGGI)} gg)`:`scade ${dm(t.s)}`}</span>`);
+    if(t.c) s.push(`<span>dal ${dm(t.c)}</span>`);
+  }
+  if(r) s.push(`<span class="tag">rimandato ${r===1?"1 volta":r+" volte"}</span>`);
+  const az = !drScrive() ? "" : t.st==="fatto"
+    ? `<button class="sbtn" data-dr="riapri">Riapri</button>`
+    : `<button class="sbtn pri" data-dr="fatto">Fatto</button>
+       <label class="sbtn" style="display:inline-flex;gap:6px;align-items:center">${t.s?"Sposta":"Scadenza"} <input type="date" data-dr-data value="${esc(t.s||"")}" aria-label="Scadenza"></label>
+       ${t.s?`<button class="sbtn" data-dr="senza-data">Togli data</button>`:""}
+       <button class="sbtn" data-dr="modifica">Modifica</button>
+       <button class="sbtn dng" data-dr="elimina">Elimina</button>`;
+  return `<li data-drk="${esc(t.k)}" class="${t.st==="fatto"?"fatto":""}"><div class="t">${esc(t.t)}</div><div class="s">${s.join("")}</div>${t.n?`<div class="n">${esc(t.n)}</div>`:""}<div class="az">${az}</div></li>`;
+}
+function drFormHTML(t){
+  const cl = (D.indice?.clienti||[]).filter(c=>c.gruppo!=="barra");
+  return `<form class="dr-form" data-dr-form="${esc(t?.k||"")}">
+    <input name="t" value="${esc(t?.t||"")}" placeholder="Cosa deve fare Dario" aria-label="Titolo del task" autocomplete="off" required>
+    <div class="riga">
+      <label>Cliente<input name="cl" list="dr-clienti" value="${esc(t?.cl?nomeCl(t.cl):"")}" placeholder="Facoltativo" autocomplete="off"><datalist id="dr-clienti">${cl.map(c=>`<option value="${esc(c.nome)}">`).join("")}</datalist></label>
+      <label>Scadenza${t?" (cambiarla qui non conta come rinvio)":""}<input type="date" name="s" value="${esc(t?.s||"")}"></label>
+    </div>
+    <textarea name="n" placeholder="Nota (facoltativa)" aria-label="Nota">${esc(t?.n||"")}</textarea>
+    <div class="btns"><button class="sbtn pri">${t?"Salva":"Aggiungi"}</button><button type="button" class="sbtn" data-dr="annulla">Annulla</button></div>
+  </form>`;
+}
+function drTask(){
+  if(D.drtErr && !(D.drt||[]).length) return `<section class="box"><div class="ph">Task non letti: GitHub non risponde. Ricarica fra un minuto.</div></section>`;
+  const tutti = D.drt||[], aperti = tutti.filter(t=>t.st!=="fatto");
+  const scad = aperti.filter(t=>t.s && t.s<OGGI).sort((a,b)=>a.s.localeCompare(b.s));
+  const conData = aperti.filter(t=>t.s && t.s>=OGGI).sort((a,b)=>a.s.localeCompare(b.s));
+  const senza = aperti.filter(t=>!t.s).sort((a,b)=>(a.c||"").localeCompare(b.c||""));
+  const da30 = piuGiorni(OGGI,-30), fatti = tutti.filter(t=>t.st==="fatto" && t.f>=da30).sort((a,b)=>b.f.localeCompare(a.f));
+  const gruppo = (tit, l, late)=>l.length ? `<div class="dr-g${late?" late":""}">${tit} · ${l.length}</div><ul class="drl">${l.map(drVoce).join("")}</ul>` : "";
+  const nuovo = !drScrive()
+    ? `<div class="kp-nota">Per aggiungere e modificare i task serve la scrittura: attivala dai Key Points di un cliente, una volta sola.</div>`
+    : DR_FORM ? drFormHTML(null) : `<button class="kp-nuovo" data-dr="nuovo">+ Nuovo task</button>`;
+  return `<section class="box"><h2>In corso${aperti.length?` · ${aperti.length}`:""}</h2>
+    ${aperti.length ? gruppo("Scaduti", scad, true)+gruppo("Con scadenza", conData)+gruppo("Senza scadenza", senza) : '<div class="ph">Nessun task in corso.</div>'}
+    <div style="margin-top:12px">${nuovo}</div>
+    ${!CIFRATO?'<div class="kp-nota">Anteprima sul Mac: i task restano in questo browser.</div>':""}
+  </section>
+  <details class="box"${fatti.length?"":" hidden"}><summary><h2>Fatti negli ultimi 30 giorni · ${fatti.length}</h2></summary><div class="in"><ul class="drl">${fatti.map(drVoce).join("")}</ul></div></details>`;
+}
+/* --- Formazione --- */
+function drFormazione(){
+  if(!D.dr) return `<section class="box">${inArrivo("Le lezioni non sono ancora arrivate.")}</section>`;
+  const lz = D.dr.lezioni||[];
+  if(!lz.length) return `<section class="box"><div class="ph">Nessuna lezione. Si riempie quando Claude processa una lezione con Dario o quando gliela detti.</div></section>`;
+  /* Chiusa: titolo, data, cliente, numero di compiti. Aperta (tocco): cosa abbiamo toccato e i compiti. */
+  const giaTask = new Set((D.drt||[]).map(t=>t.t.trim().toLowerCase()));
+  const nc = n=>n===1 ? "1 compito" : `${n} compiti`;
+  return `<section class="box"><h2>Lezioni · ${lz.length}</h2><ul class="drl dr-lz">${lz.map((l,i)=>`<li data-drlz="${i}"${DR_LZ_APERTE.has(l.data+l.t)?' class="open"':""}>
+    <div class="dr-lzt"><div><div class="t">${esc(l.t||"Lezione")}</div>
+      <div class="s"><span>${esc(dataLunga(l.data))}</span>${l.nome?`<span>${esc(l.nome)}</span>`:""}<span>${nc(l.compiti.length)}</span></div></div>${FRECCIA}</div>
+    <div class="dt">
+      ${l.punti.length?`<h3>Cosa abbiamo toccato</h3><ul>${l.punti.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
+      ${l.compiti.length?`<h3>Compiti</h3><ul class="cp">${l.compiti.map((c,j)=>`<li><span>${esc(c)}</span>${giaTask.has(c.trim().toLowerCase())?'<span class="gia">nei task</span>':drScrive()?`<button class="sbtn" data-dr-compito="${i}:${j}">+ Task</button>`:""}</li>`).join("")}</ul>`:""}
+    </div>
+  </li>`).join("")}</ul></section>`;
+}
+/* --- Report --- */
+function drStat(v, l){ return `<div class="stat"><div class="v num">${v}</div><div class="l">${l}</div></div>`; }
+function drConti(fatti, tutti, da){
+  const conS = fatti.filter(t=>t.s0), tardi = conS.filter(t=>t.f>t.s0);
+  const sp = tutti.flatMap(t=>(t.sp||[]).filter(x=>x.a>x.da && (!da || x.d>=da)).map(x=>({...x, k:t.k})));
+  const media = l=>l.length ? Math.round(l.reduce((s,x)=>s+x,0)/l.length*10)/10 : null;
+  return {fatti:fatti.length, conS:conS.length, inTempo:conS.length-tardi.length,
+    pct:conS.length ? Math.round((conS.length-tardi.length)/conS.length*100) : null,
+    ritardo:media(tardi.map(t=>ggFra(t.s0,t.f))), ritardoTutti:media(conS.map(t=>Math.max(0,ggFra(t.s0,t.f)))),
+    rinvii:sp.length, rimandati:new Set(sp.map(x=>x.k)).size, chiusura:media(fatti.filter(t=>t.c).map(t=>ggFra(t.c,t.f)))};
+}
+const ggTesto = v=>v==null ? "n.d." : String(v).replace(".",",")+" gg";
+function drReport(){
+  const tutti = D.drt||[];
+  if(!tutti.length) return `<section class="box"><div class="ph">Il report si calcola dai task: compare quando ce n'è qualcuno.</div></section>`;
+  const da = DR_PER==="tutto" ? "" : piuGiorni(OGGI, -(+DR_PER));
+  const fatti = tutti.filter(t=>t.st==="fatto" && t.f && (!da || t.f>=da));
+  const k = drConti(fatti, tutti, da);
+  const aperti = tutti.filter(t=>t.st!=="fatto"), scaduti = aperti.filter(t=>t.s && t.s<OGGI);
+  const scadMedia = scaduti.length ? Math.round(scaduti.reduce((s,t)=>s+ggFra(t.s,OGGI),0)/scaduti.length*10)/10 : null;
+  /* Mese per mese: gli ultimi 6 mesi con qualcosa dentro. */
+  const mesi = [];
+  for(let i=5;i>=0;i--){ const d = new Date(OGGI.slice(0,7)+"-15T12:00:00"); d.setMonth(d.getMonth()-i); mesi.push(d.toISOString().slice(0,7)); }
+  const righe = mesi.map(m=>{
+    const fm = tutti.filter(t=>t.st==="fatto" && (t.f||"").startsWith(m));
+    const sp = tutti.flatMap(t=>(t.sp||[]).filter(x=>x.a>x.da && (x.d||"").startsWith(m)));
+    return {m, c:drConti(fm, [], ""), rinvii:sp.length};
+  }).filter(r=>r.c.fatti || r.rinvii);
+  const piu = tutti.filter(t=>rinvii(t)>=2).sort((a,b)=>rinvii(b)-rinvii(a)).slice(0,5);
+  const chips = DR_PERIODI.map(([v,n])=>`<button class="chip" data-drper="${v}" aria-pressed="${DR_PER===v}">${n}</button>`).join("");
+  return `<div class="chips" role="group" aria-label="Periodo">${chips}</div>
+  <div class="stats">
+    ${drStat(k.pct==null?"n.d.":k.pct+"%", `fatti in tempo${k.conS?` (${k.inTempo} su ${k.conS})`:""}`)}
+    ${drStat(k.rimandati, `task rimandati${k.rinvii?` (${k.rinvii} ${k.rinvii===1?"rinvio":"rinvii"})`:""}`)}
+    ${drStat(ggTesto(k.ritardo), "ritardo medio dei task in ritardo")}
+    ${drStat(scaduti.length, `scaduti ancora aperti${scadMedia!=null?`, in media da ${ggTesto(scadMedia)}`:""}`)}
+  </div>
+  <section class="box"><h2>Nel periodo</h2>
+    <table class="dr-tab"><tbody>
+      <tr><td>Task fatti</td><td class="num">${k.fatti}</td></tr>
+      <tr><td>Di cui con una scadenza</td><td class="num">${k.conS}</td></tr>
+      <tr><td>Oltre la scadenza, in media su tutti</td><td class="num">${ggTesto(k.ritardoTutti)}</td></tr>
+      <tr><td>Dalla creazione al fatto, in media</td><td class="num">${ggTesto(k.chiusura)}</td></tr>
+      <tr><td>In corso adesso</td><td class="num">${aperti.length}</td></tr>
+    </tbody></table>
+  </section>
+  ${righe.length?`<section class="box"><h2>Mese per mese</h2><div style="overflow-x:auto"><table class="dr-tab">
+    <thead><tr><th>Mese</th><th>Fatti</th><th>In tempo</th><th>Rinvii</th><th>Ritardo medio</th></tr></thead>
+    <tbody>${righe.map(r=>`<tr><td>${MESI_LUNGHI[+r.m.slice(5,7)-1]} ${r.m.slice(0,4)}</td><td class="num">${r.c.fatti}</td><td class="num">${r.c.pct==null?"n.d.":r.c.pct+"%"}</td><td class="num">${r.rinvii}</td><td class="num">${ggTesto(r.c.ritardo)}</td></tr>`).join("")}</tbody>
+  </table></div></section>`:""}
+  ${piu.length?`<section class="box"><h2>Rimandati più volte</h2><ul class="drl">${piu.map(drVoce).join("")}</ul></section>`:""}
+  <div class="dr-nota">In tempo vuol dire fatto entro la prima scadenza data, anche se poi è stata spostata. I task senza scadenza non entrano nel calcolo del ritardo.</div>`;
+}
+/* --- Scrittura --- */
+async function drSalva(cambia, msg){
+  if(CIFRATO && !leggiGh()){ toast("Per modificare serve la scrittura: attivala dai Key Points di un cliente"); return false; }
+  try{ D.drt = (await scriviPunti(DR_REL, cambia, "Task Dario")).punti; if(msg) toast(msg); return true; }
+  catch(err){
+    if(err instanceof ErroreGh){ salvaGh(""); ghScaduta = true; toast("La chiave di GitHub non vale più: rinnovala dai Key Points"); }
+    else if(err instanceof ErroreChiave) route();
+    else toast("Non salvato: "+(err.message||err));
+    return false;
+  }
+}
+const drNuovoK = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function drRidisegna(apri){
+  const el = $("#dr-corpo"); if(!el) return;
+  el.innerHTML = DR_TAB==="formazione" ? drFormazione() : DR_TAB==="report" ? drReport() : drTask();
+  if(apri) el.querySelector(`li[data-drk="${CSS.escape(apri)}"]`)?.classList.add("open");
+}
+function initDario(){
+  const root = $("#app");
+  root.addEventListener("click", async e=>{
+    const tb = e.target.closest("[data-drtab]");
+    if(tb){ DR_TAB = tb.dataset.drtab; DR_FORM = false; history.replaceState(null, "", `#dario/${DR_TAB}`);
+      root.querySelectorAll("[data-drtab]").forEach(b=>b.setAttribute("aria-pressed", b===tb)); drRidisegna(); return; }
+    const pr = e.target.closest("[data-drper]");
+    if(pr){ DR_PER = pr.dataset.drper; drRidisegna(); return; }
+    const cp = e.target.closest("[data-dr-compito]");
+    if(cp){ const [i,j] = cp.dataset.drCompito.split(":").map(Number), l = D.dr.lezioni[i], t = l.compiti[j];
+      cp.disabled = true;
+      if(await drSalva(p=>p.some(x=>x.t.trim().toLowerCase()===t.trim().toLowerCase()) ? p : [...p, {k:drNuovoK(), t, n:`Compito della lezione del ${dm(l.data)}`, cl:l.nome||"", c:OGGI, st:"aperto", sp:[]}], "Aggiunto ai task")) drRidisegna();
+      else cp.disabled = false;
+      return; }
+    const b = e.target.closest("[data-dr]");
+    if(!b){ const li = e.target.closest(".drl>li"); if(li && !e.target.closest("a,input,label,select,textarea,form,.az,.dt")){
+      const o = li.classList.toggle("open");
+      if(li.dataset.drlz){ const l = D.dr.lezioni[+li.dataset.drlz], id = l.data+l.t; o ? DR_LZ_APERTE.add(id) : DR_LZ_APERTE.delete(id); }
+    } return; }
+    const azione = b.dataset.dr, k = b.closest("[data-drk]")?.dataset.drk;
+    if(azione==="nuovo"){ DR_FORM = true; drRidisegna(); $("#dr-corpo [name=t]")?.focus(); return; }
+    if(azione==="annulla"){ DR_FORM = false; drRidisegna(); return; }
+    if(!k) return;
+    if(azione==="modifica"){ const li = b.closest("li"), t = (D.drt||[]).find(x=>x.k===k); if(!t) return; li.classList.remove("open"); li.innerHTML = drFormHTML(t); li.querySelector("[name=t]").focus(); return; }
+    if(azione==="elimina" && !b.classList.contains("sicuro")){ b.classList.add("sicuro"); b.textContent = "Sicuro? Elimina"; return; }
+    b.disabled = true;
+    const cambia = {
+      fatto: p=>p.map(x=>x.k===k ? {...x, st:"fatto", f:OGGI} : x),
+      riapri: p=>p.map(x=>{ if(x.k!==k) return x; const y = {...x, st:"aperto"}; delete y.f; return y; }),
+      "senza-data": p=>p.map(x=>x.k===k ? {...x, s:""} : x),
+      elimina: p=>p.filter(x=>x.k!==k),
+    }[azione];
+    const msg = {fatto:"Segnato fatto", riapri:"Riaperto", "senza-data":"Data tolta", elimina:"Task eliminato"}[azione];
+    if(cambia && await drSalva(cambia, msg)) drRidisegna(azione==="senza-data" ? k : null); else b.disabled = false;
+  });
+  root.addEventListener("change", async e=>{
+    const inp = e.target.closest("[data-dr-data]"); if(!inp || !inp.value) return;
+    const k = inp.closest("[data-drk]").dataset.drk, a = inp.value;
+    /* La prima data data è la scadenza prevista (s0); ogni spostamento resta in sp, così il report vede i rinvii. */
+    const ok = await drSalva(p=>p.map(x=>{
+      if(x.k!==k || x.s===a) return x;
+      const y = {...x, s:a, sp:[...(x.sp||[])]};
+      if(!y.s0) y.s0 = a;
+      if(x.s) y.sp.push({d:OGGI, da:x.s, a});
+      return y;
+    }), a>(D.drt.find(x=>x.k===k)?.s||"9") ? `Rimandato al ${dm(a)}` : `Scade il ${dm(a)}`);
+    if(ok) drRidisegna(k);
+  });
+  root.addEventListener("submit", async e=>{
+    const f = e.target.closest("[data-dr-form]"); if(!f) return;
+    e.preventDefault();
+    const k = f.dataset.drForm, v = Object.fromEntries(new FormData(f));
+    const t = String(v.t||"").replace(/\s+/g," ").trim(), n = String(v.n||"").trim(), cl = String(v.cl||"").replace(/\s+/g," ").trim(), s = v.s||"";
+    if(!t){ toast("Manca il titolo"); return; }
+    f.querySelector("button").disabled = true;
+    const ok = await drSalva(p=>k
+      ? p.map(x=>{ if(x.k!==k) return x; const y = {...x, t, n, cl, s}; if(s && !y.s0) y.s0 = s; return y; })
+      : [...p, {k:drNuovoK(), t, n, cl, c:OGGI, s, s0:s, st:"aperto", sp:[]}], k ? "Task modificato" : "Task aggiunto");
+    if(ok){ DR_FORM = false; drRidisegna(k||null); } else f.querySelector("button").disabled = false;
+  });
+  root.addEventListener("keydown", e=>{ if(e.key==="Escape" && e.target.closest?.("[data-dr-form]")){ DR_FORM = false; drRidisegna(); } });
+  return null;
+}
+
 function viewVuota(titolo, sotto, testo){
   return `<div class="view"><div><h1>${titolo}</h1><div class="sub">${sotto}</div></div>
   <section class="box">${inArrivo(testo)}</section></div>`;
@@ -1846,6 +2182,8 @@ function viewGuida(){
       <tr><td>Posta</td><td>Arriverà qui il report della posta.</td></tr>
       <tr><td>Automazioni</td><td>Cosa ha girato e se qualcosa è fallito (segno rosso).</td></tr>
       <tr><td>Ottimizzazione</td><td>Gli sviluppi da fare sul tuo modo di lavorare: skill, automazioni, metodo.</td></tr>
+      <tr><td>Formazione e Test</td><td>Cosa vuoi provare (i Test, filtrabili per Meta, Google Ads, Altro) e su cosa vuoi formarti. Per aggiungere una voce dilla a Claude: "segna nei test Meta: ..." oppure "segna nella formazione: ...".</td></tr>
+      <tr><td>Dario</td><td>Tre schede. ${K("Task")}: i compiti di Dario, che aggiungi tu con ${K("+ Nuovo task")} (cliente e scadenza facoltativi); toccando un task lo segni fatto, sposti la scadenza, lo modifichi o lo elimini. ${K("Formazione")}: le lezioni di Google Ads, una riga ciascuna con titolo, data, cliente e numero di compiti; toccandola si apre cosa avete toccato e i compiti, e ${K("+ Task")} passa un compito fra i task. ${K("Report")}: quanti task fa in tempo, quanti ne rimanda e di quanto va oltre la scadenza, negli ultimi 30 o 90 giorni o da sempre.</td></tr>
       <tr><td>Guida</td><td>Questa pagina.</td></tr>
     </tbody></table>
   </section>
@@ -1865,7 +2203,9 @@ function viewGuida(){
     <table class="gd-ex"><tbody>
       <tr><td>Risultati</td><td>Ogni mattina, da soli, anche a Mac spento.</td></tr>
       <tr><td>Messaggi Telegram, tue modifiche, to-do, variazioni</td><td>Ogni 2 ore dalle 8 alle 20, dal Mac. A Mac spento aspettano il primo giro dopo l'accensione.</td></tr>
-      <tr><td>Key Points e Rinnovo</td><td>Subito, appena salvi.</td></tr>
+      <tr><td>Key Points, Rinnovo e task di Dario</td><td>Subito, appena salvi. Il report di Dario si ricalcola da solo.</td></tr>
+      <tr><td>Lezioni di Dario</td><td>Al giro del Mac dopo che Claude ha scritto la lezione.</td></tr>
+      <tr><td>Formazione e Test</td><td>Al giro del Mac dopo che Claude ha scritto la voce, ogni 2 ore dalle 8 alle 20.</td></tr>
     </tbody></table>
     ${CIFRATO?`<div class="btns" style="margin-top:14px"><button class="sbtn dng" data-togli-chiave>Esci da questo dispositivo</button></div>`:""}
   </section>
@@ -1898,7 +2238,7 @@ function mostraChiave(motivo){
     try{ k = await apriConPassword(v); }
     catch(err){ if(err instanceof DOMException || err.name==="OperationError"){ mostraChiave("sbagliata"); return; } throw err; }
     salvaChiave(k, $("#in-ricorda").checked); CHIAVE = null;
-    D.indice = null; D.clienti = {}; D.risultati = {}; D.aut = undefined; route();
+    D.indice = null; D.clienti = {}; D.risultati = {}; D.aut = undefined; D.ft = undefined; D.dr = undefined; D.drt = undefined; route();
   });
   $("#in-chiave").focus();
 }
@@ -1942,6 +2282,18 @@ async function route(){
     else if(key==="automazioni"){ segnaTab("automazioni"); if(D.aut===undefined) await caricaAutomazioni(); if(mio!==giro) return;
       AUT_NUOVI = new Set(giriNuovi().map(g=>g.a+"|"+g.q)); monta(viewAutomazioni()); redraw = initAutomazioni(); }
     else if(key==="come-funziona"){ location.replace("#guida"); return; }  // indirizzo di prima del 2026-12-10
+    else if(key.split("?")[0]==="formazione"){
+      const pf = new URLSearchParams(key.split("?")[1]||"").get("pf")||"";
+      FT_PF = PF_TEST.some(x=>x[0]===pf) ? pf : "";
+      segnaTab("formazione"); if(D.ft===undefined) await caricaFormazione(); if(mio!==giro) return;
+      monta(viewFormazione()); redraw = initFormazione(); }
+    else if(key.split("/")[0]==="dario"){
+      const t = key.split("/")[1]; DR_TAB = DR_TABS.some(x=>x[0]===t) ? t : "task"; DR_FORM = false;
+      segnaTab("dario");
+      if(D.dr===undefined) await caricaDario();
+      if(D.drt===undefined) await caricaTaskDario();
+      if(mio!==giro) return;
+      monta(viewDario()); redraw = initDario(); }
     else if(key==="guida"){ segnaTab("guida"); monta(viewGuida()); redraw = initGuida(); }
     else { segnaTab("clienti"); monta(viewClienti()); redraw = null; const d = await initClienti(); if(mio===giro) redraw = d; }
     window.scrollTo(0,0);
